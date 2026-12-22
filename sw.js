@@ -1,0 +1,36 @@
+/* Cutaway World: works without internet. Each file is stored under its own fingerprint, so an update downloads only what has changed. */
+'use strict';
+const FILES = {"app.js": "36e01840de", "dist/baths.js": "ddc7afb866", "dist/brooklyn.js": "20e32af84c", "dist/castle.js": "3bb8645be0", "dist/cathedral.js": "d97b7c96c4", "dist/colosseum.js": "6eafc8968d", "dist/globe.js": "c2c3b302f2", "dist/greatbritain.js": "fcc3237db5", "dist/kaifeng.js": "6770f6b028", "dist/melaka.js": "9e25605840", "dist/parliament.js": "5da935e45c", "dist/printhouse.js": "0d4c2dbd33", "dist/rocket.js": "65c5957527", "dist/tower.js": "01027084cb", "dist/towerbridge.js": "ba446ad441", "dist/underground.js": "f00febfda9", "dist/victory.js": "17facb48ad", "dist/whitehouse.js": "fc081198a3", "engine.js": "34ad4cdf29", "fonts/fonts.css": "8b0debc164", "fonts/ibm-plex-mono-latin-400-normal.woff2": "ac5ee02bf5", "fonts/ibm-plex-mono-latin-500-normal.woff2": "508790632d", "fonts/im-fell-english-latin-400-italic.woff2": "a50b0f7926", "fonts/im-fell-english-latin-400-normal.woff2": "967e40d3a7", "fonts/im-fell-english-sc-latin-400-normal.woff2": "24a39d95cd", "fonts/patrick-hand-latin-400-normal.woff2": "2fed351466", "fonts/patrick-hand-latin-ext-400-normal.woff2": "87487c8f55", "i18n/i18n.js": "3f64a9b34c", "i18n/ms/baths.js": "d497ff8a27", "i18n/ms/brooklyn.js": "bf43827988", "i18n/ms/castle.js": "ecb32d390b", "i18n/ms/cathedral.js": "3edf2d99e6", "i18n/ms/colosseum.js": "d0694045be", "i18n/ms/globe.js": "60c11544a5", "i18n/ms/greatbritain.js": "e14fa86cb4", "i18n/ms/kaifeng.js": "43d4e0e46c", "i18n/ms/melaka.js": "5246d9c6c3", "i18n/ms/parliament.js": "b220885dc3", "i18n/ms/printhouse.js": "cbd3443fa4", "i18n/ms/rocket.js": "1763134b0e", "i18n/ms/tower.js": "e9ba5cbaae", "i18n/ms/towerbridge.js": "c32876a1a4", "i18n/ms/underground.js": "6e1da38ef0", "i18n/ms/victory.js": "62fbfe89f6", "i18n/ms/whitehouse.js": "74c679b18d", "icons/apple-touch-icon.png": "1355d4225c", "icons/favicon-48.png": "67932d2368", "icons/icon-192.png": "21065913d4", "icons/icon-512.png": "240db5a5df", "icons/maskable-512.png": "b6d70bc923", "index.html": "46eb0730f3", "manifest.webmanifest": "3ca0f48654", "scenes/manifest.js": "d747e204d9", "thumbs/baths.jpg": "7aacee462c", "thumbs/brooklyn.jpg": "a19290db0e", "thumbs/castle.jpg": "54ac7b2695", "thumbs/cathedral.jpg": "d01d633a5c", "thumbs/colosseum.jpg": "14ef948275", "thumbs/globe.jpg": "2eba43d67d", "thumbs/greatbritain.jpg": "ec9918cf23", "thumbs/kaifeng.jpg": "ccb0a8c268", "thumbs/melaka.jpg": "eff5e2e050", "thumbs/parliament.jpg": "a5b2bb1c94", "thumbs/printhouse.jpg": "6aa083d57b", "thumbs/rocket.jpg": "5f45bd086a", "thumbs/tower.jpg": "4f80addd25", "thumbs/towerbridge.jpg": "22f0c9e85f", "thumbs/underground.jpg": "9ab4993542", "thumbs/victory.jpg": "9144fe39bf", "thumbs/whitehouse.jpg": "0a4cb91242"};
+const SHELL = ["app.js", "engine.js", "fonts/fonts.css", "fonts/ibm-plex-mono-latin-400-normal.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2", "fonts/im-fell-english-latin-400-italic.woff2", "fonts/im-fell-english-latin-400-normal.woff2", "fonts/im-fell-english-sc-latin-400-normal.woff2", "fonts/patrick-hand-latin-400-normal.woff2", "fonts/patrick-hand-latin-ext-400-normal.woff2", "i18n/i18n.js", "icons/icon-192.png", "index.html", "manifest.webmanifest", "scenes/manifest.js"];
+const CACHE = 'cutaway-world', ROOT = self.registration.scope;
+const key = f => ROOT + f + '?h=' + FILES[f];
+async function get(f) { /* one file into the store, unless it is there already */
+  const c = await caches.open(CACHE); if (await c.match(key(f))) return;
+  const r = await fetch(ROOT + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); await c.put(key(f), r);
+}
+async function tell(done, all) { for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ bd: 'progress', done, all }); }
+let filling = null;
+function fill() { /* the scenes, a few at a time; carries on next time if the connection drops */
+  if (filling) return filling;
+  filling = (async () => {
+    const c = await caches.open(CACHE), all = Object.keys(FILES), todo = []; for (const f of all) if (!(await c.match(key(f)))) todo.push(f);
+    let done = all.length - todo.length; await tell(done, all.length);
+    const work = async () => { while (todo.length) { const f = todo.shift(); try { await get(f); done++; await tell(done, all.length); } catch (e) {} } };
+    await Promise.all([work(), work(), work()]);
+  })().finally(() => { filling = null; }); return filling;
+}
+self.addEventListener('install', e => e.waitUntil(Promise.all(SHELL.map(get))));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const c = await caches.open(CACHE), keep = new Set(Object.keys(FILES).map(key));
+  for (const r of await c.keys()) if (!keep.has(r.url)) await c.delete(r);
+  await self.clients.claim();
+})()));
+self.addEventListener('message', e => { if (e.data && e.data.bd === 'fill') e.waitUntil(fill()); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(ROOT)) return;
+  const f = decodeURIComponent(u.href.slice(ROOT.length).replace(/[?#].*$/, '')) || 'index.html'; if (!FILES[f]) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE), hit = await c.match(key(f)); if (hit) return hit;
+    const r = await fetch(e.request); if (r.ok) { const copy = r.clone(); e.waitUntil(c.put(key(f), copy)); } return r;
+  })());
+});

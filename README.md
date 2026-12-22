@@ -1,0 +1,17 @@
+# Cutaway World
+
+Buku bergambar keratan rentas beranimasi: bangunan, kapal dan mesin terkenal dunia, dibelah pada skala sebenar. Bahasa Melayu dan English.
+A picture book of animated cross-sections: famous buildings, ships and machines, cut open at true scale. In Malay and English.
+
+**Pasang di telefon / Put it on a phone**
+- iPhone: buka dalam Safari, Kongsi, "Add to Home Screen".
+- Android: buka dalam Chrome, tekan "Pasang".
+
+After the first visit it works with no internet. There is no login and nothing about the visitor is collected.
+
+**Files.** It is a plain website: `index.html`, `engine.js` (the drawing engine), `dist/` (one file for each scene), `i18n/` (Malay text), `sw.js` (keeps everything on the phone). No build step and no server are needed; any static web host will do.
+
+**Credits**
+- Fifteen of the scenes, and the drawing engine, come from *Living Cutaways*, a Claude artifact. Melaka, Kaifeng, the Malay edition and the installable app were added in 2026.
+- Star and constellation data in the Kaifeng scene: d3-celestial by Olaf Frohn, BSD licence (`licences/`).
+- Fonts: IM Fell English, IM Fell English SC, Patrick Hand and IBM Plex Mono, SIL Open Font License (`fonts/OFL.txt`).
