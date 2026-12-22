@@ -269,6 +269,33 @@ html.xs-viewing,html.xs-viewing body{overflow:hidden;overscroll-behavior:none}
   .xs-titleblock>div:last-child,.xs-titleblock>.xs-barcell{border-bottom:0!important}
   #xs-viewer.xs-hascard .xs-titleblock{display:none}
 }
+/* the time line */
+#xs-scrub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));width:min(620px,calc(100% - 420px));height:60px;display:flex;align-items:center;gap:4px;padding:0 6px;border-radius:5px 9px 6px 10px/9px 5px 10px 6px;z-index:2}
+#xs-scrub[hidden]{display:none}
+#xs-scrub button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6px}
+#xs-scrub button:hover{background:var(--paper3)}
+#xs-scrub button svg{width:19px;height:19px}
+.xs-scrub-mid{flex:1;min-width:0}
+.xs-scrub-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:3px 4px 0;white-space:nowrap;overflow:hidden}
+#xs-scrub-label{font-family:var(--f-display);font-size:17px;line-height:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.xs-scrub-tip{font-family:var(--f-text);font-size:14.5px;line-height:1;color:var(--rust);flex:none}
+@media (max-width:640px){#xs-scrub.xs-used .xs-scrub-tip{display:none}}
+#xs-scrub-track{position:relative;height:34px;margin:0 12px;cursor:pointer;touch-action:none;outline:none}
+.xs-scrub-line{position:absolute;left:0;right:0;top:15px;height:5px;border:1.2px solid var(--ink);border-radius:3px;background:#fff9e8;overflow:hidden}
+.xs-scrub-line i{position:absolute;inset:0;background:var(--rust);transform-origin:0 50%;transform:scaleX(0)}
+#xs-scrub-knob{position:absolute;top:17.5px;left:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50% 48% 52% 50%/50% 52% 48% 50%;background:#fff6dc;border:2px solid var(--ink);box-shadow:1px 2px 0 rgba(58,42,32,.25);transition:transform .12s ease}
+#xs-scrub.xs-on #xs-scrub-knob{transform:scale(1.25);background:var(--ochre)}
+#xs-scrub-track:focus-visible #xs-scrub-knob{box-shadow:0 0 0 3px rgba(164,73,47,.45)}
+#xs-viewer.xs-scrubbing .xs-titleblock{grid-template-columns:auto}
+#xs-viewer.xs-scrubbing .xs-titleblock>div{display:none}
+#xs-viewer.xs-scrubbing .xs-titleblock>.xs-barcell{display:flex;border:0}
+.xs-hand{border-color:#c98a2b;background:rgba(250,226,164,.45)}
+.xs-hand .xs-action-state{color:var(--rust)}
+@media (max-width:1000px){#xs-scrub{width:auto;left:calc(200px + var(--sl));right:calc(12px + var(--sr));transform:none}}
+@media (max-width:640px){
+  #xs-scrub{left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(70px + var(--sb));height:64px}
+  #xs-viewer.xs-scrubbing .xs-titleblock{display:none}
+}
 /* phones held sideways: little height, so no big title block, cards down the right-hand side, the hint out of the way */
 @media (max-height:500px) and (min-width:641px){
   .xs-zoom{display:none}
@@ -301,12 +328,12 @@ html.xs-viewing,html.xs-viewing body{overflow:hidden;overscroll-behavior:none}
       <div class="xs-mast-l">
         <span class="xs-key">A picture book of working cross-sections</span>
         <h1>Cutaway <em>World</em></h1>
-        <p><span id="xs-count-word">Fourteen</span> machines and buildings sliced open at true scale, with their crews at work. Pan, zoom right in, follow a person, pull a lever.</p>
+        <p><span id="xs-count-word">Twenty</span> machines and buildings sliced open at true scale, with their crews at work. Pan, zoom right in, follow a person, pull a lever.</p>
       </div>
       <div class="xs-mast-r">
       <div class="xs-lang" role="group" aria-label="Language: Bahasa Melayu or English"><button class="xs-btn" type="button" data-lang="ms" lang="ms" aria-pressed="true">Bahasa Melayu</button><button class="xs-btn" type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div>
       <dl class="xs-mast-tb" aria-label="Portfolio details">
-        <div><dt>Scenes</dt><dd id="xs-count">14</dd></div><div><dt>Scale</dt><dd>True, in metres</dd></div>
+        <div><dt>Scenes</dt><dd id="xs-count">20</dd></div><div><dt>Scale</dt><dd>True, in metres</dd></div>
         <div><dt>Drawn</dt><dd>Pen, ink &amp; watercolour</dd></div><div><dt>People</dt><dd>Thousands, all busy</dd></div>
       </dl>
       </div>
@@ -343,7 +370,7 @@ html.xs-viewing,html.xs-viewing body{overflow:hidden;overscroll-behavior:none}
     <button id="xs-btn-fit" class="xs-btn xs-chip" type="button" aria-label="Show whole subject"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span class="xs-lbl">Fit</span></button>
     <div class="xs-acts" style="position:relative">
       <button id="xs-btn-actions" class="xs-btn xs-chip" type="button" aria-expanded="false" aria-controls="xs-actions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg><span class="xs-lbl">Actions</span></button>
-      <div id="xs-actions" class="xs-chip" hidden><button id="xs-actions-close" class="xs-x" type="button" aria-label="Close">×</button><div class="xs-menuhead">Set pieces</div><div id="xs-actions-list"></div></div>
+      <div id="xs-actions" class="xs-chip" hidden><button id="xs-actions-close" class="xs-x" type="button" aria-label="Close">×</button><div class="xs-menuhead" id="xs-menuhead-sets">Set pieces</div><div id="xs-actions-list"></div></div>
     </div>
   </div>
 
@@ -363,6 +390,13 @@ html.xs-viewing,html.xs-viewing body{overflow:hidden;overscroll-behavior:none}
       <div class="xs-barwrap"><div id="xs-bar"></div><div class="xs-barlab"><span>0</span><span id="xs-bar-label">10 m</span></div></div>
     </div>
     <div class="xs-opt"><small>Scale at 96 dpi</small><b id="xs-scale">1 : 100</b></div>
+  </div>
+
+  <div id="xs-scrub" class="xs-chip" hidden>
+    <button id="xs-scrub-play" type="button" aria-label="Pause or play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="xs-scrub-ico" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+    <div class="xs-scrub-mid"><div class="xs-scrub-top"><span id="xs-scrub-label"></span><span class="xs-scrub-tip">Drag to travel in time</span></div>
+      <div id="xs-scrub-track" role="slider" tabindex="0" aria-label="Drag to travel in time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="xs-scrub-line"><i id="xs-scrub-fill"></i></span><b id="xs-scrub-knob"></b></div></div>
+    <button id="xs-scrub-end" type="button" aria-label="Skip to the end"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3l7.500 5L3 13zM11 3h2.200v10H11z"/></svg></button>
   </div>
 
   <aside id="xs-spot" class="xs-cardbox" hidden aria-live="polite">

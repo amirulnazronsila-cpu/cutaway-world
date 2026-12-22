@@ -2837,7 +2837,7 @@ function Scene(def) {
   this.items = { under: [], back: [], mid: [], front: [], fx: [] }; this._seq = 0; this.people = []; this.frames = [];
   this.floors = {}; this.floorList = []; this.links = []; this.pois = []; this.agents = []; this.lifts = {}; this.liftList = []; this.stories = []; this.emitters = [];
   this.actions = []; this.actionMap = {}; this.hotspots = []; this.zones = []; this.tour = def.tour || []; this.errors = []; this._errSeen = {}; this._routeCache = new Map(); this.staticVersion = 0; this._pid = 0; this._nameSeed = XS.strHash(def.id); this.nameSet = def.nameSet || 'international';
-  this.kit = K; this.mat = M; this.ui = { labels: true, following: null, speed: 1 }; this.overlays = []; this.crowds = [];
+  this.kit = K; this.mat = M; this.ui = { labels: true, following: null, speed: 1 }; this.overlays = []; this.crowds = []; this.touches = []; this.touchMap = {}; this.keep = {}; /* keep: what the visitor made with his own hands; survives reset and the time line */
 }
 var sp = Scene.prototype;
 sp._err = function (item, e) { var key = item.name || ('item#' + item.seq); if (this._errSeen[key]) { this._errSeen[key].count++; return; } var rec = { name: key, band: item.band, message: String(e && e.message || e), count: 1 }; this._errSeen[key] = rec; this.errors.push(rec); console.error('[XS] draw error in "' + key + '" (' + item.band + '): ' + rec.message); };
@@ -3218,6 +3218,13 @@ sp.actionRunning = function (id) { var a = this.actionMap[id]; return !!a && (a.
 /* seconds since the action last started (running or not); -1 if never fired */
 sp.actionTime = function (id) { var a = this.actionMap[id]; return a && a.count ? this.t - a.t0 : -1; };
 sp.actionCount = function (id) { var a = this.actionMap[id]; return a ? a.count : 0; };
+/* ---------- things to touch (h1) ----------
+   S.touch({ id, title, desc, view: {x, y, w}, menu: false, x, y | at: fn(t, S) -> [x, y], r (metres) | box: [x0, y0, x1, y1], when: fn(t, S),
+             tap: fn(S, x, y), drag: fn(S, x, y, phase 'start'|'move'|'end', dx, dy) (return false on 'start' to let the sheet pan), icon: 'tap'|'drag'|'turn'|'rub', minPx, maxPx, ring: false })
+   A tap or a drag that begins on it goes to the scene instead of the camera. Entries with a title and a view are listed in the menu under "With your own hands". */
+sp.touch = function (o) { if (!o || !o.id) return fail('S.touch: needs id'); if (this.touchMap[o.id]) return fail('S.touch: duplicate id ' + o.id);
+  var h = { id: o.id, title: o.title || '', desc: o.desc || '', view: o.view || null, menu: o.menu !== false && !!o.title && !!o.view, x: o.x || 0, y: o.y || 0, at: o.at || null, r: o.r || 1, box: o.box || null, when: o.when || null, tap: o.tap || null, drag: o.drag || null, icon: o.icon || (o.drag ? 'drag' : 'tap'), minPx: o.minPx || 0, maxPx: o.maxPx || Infinity, ring: o.ring !== false, used: 0, go: o.go || null };
+  this.touches.push(h); this.touchMap[o.id] = h; return h; };
 /* ---------- labels ---------- */
 sp.hotspot = function (o) { if (!o || o.x == null || !o.title) return fail('S.hotspot: needs x,y,title'); var h = { x: o.x, y: o.y, at: o.at || null, title: o.title, text: o.text || '', stats: o.stats || null, minPx: o.minPx || 0, maxPx: o.maxPx || Infinity, priority: o.priority == null ? 5 : o.priority, n: this.hotspots.length + 1, view: o.view || null }; this.hotspots.push(h); return h; };
 sp.zone = function (o) { if (!o || o.x == null || !o.title) return fail('S.zone: needs x,y,title'); var z = { x: o.x, y: o.y, w: o.w || 10, title: String(o.title).toUpperCase(), maxPx: o.maxPx || Infinity, minPx: o.minPx || 0, color: o.color || null, size: o.size || 0, minW: o.minW == null ? 90 : o.minW }; this.zones.push(z); return z; };
@@ -3745,6 +3752,7 @@ function drawOverlay(S) {
       c.beginPath(); c.ellipse(h.sx, h.sy, r + 0.6, r - 0.2, wob, 0, TAU); c.fillStyle = open ? '#b5432f' : 'rgba(246,238,218,0.95)'; c.fill();
       c.strokeStyle = open ? '#6e2418' : '#3a2a20'; c.lineWidth = 1.15; c.stroke(); c.beginPath(); c.ellipse(h.sx + 0.5, h.sy + 0.5, r + 0.5, r - 0.1, wob + 0.3, wob * 0.1, wob * 0.1 + 2.2); c.lineWidth = 1.1; c.stroke();
       c.font = (rt.touch ? 15.5 : hot ? 14 : 12.5) + 'px ' + FONT_T; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = open ? '#fbf3e0' : '#3a2a20'; c.fillText(String(h.n), h.sx, h.sy + 0.5); }
+    drawTouches(S, c, W, H);
     if (rt.hover && rt.hover !== rt.openHotspot) tip(c, XS.tr(rt.hover.title), rt.hover.sx, rt.hover.sy - 16);
   }
   /* captions (labels: false, or top) lie over the names and the pins, so that they can be read */
@@ -3753,6 +3761,20 @@ function drawOverlay(S) {
   if (f && !f.st.hidden) { var fx = (f.wx - cam.x) * px + W / 2, fy = H / 2 - (f.wy - cam.y) * px, hh = f.Hm * px; c.beginPath(); c.ellipse(fx, fy, Math.max(7, hh * 0.3), Math.max(2.5, hh * 0.08), 0, 0, TAU); c.strokeStyle = rt.follow === f ? '#b5432f' : 'rgba(58,42,32,0.7)'; c.lineWidth = 1.5; c.setLineDash(rt.follow === f ? [] : [3, 3]); c.stroke(); c.setLineDash([]);
     if (rt.hoverPerson === f && rt.follow !== f) tip(c, f.name + (f.role ? ' · ' + f.role : ''), fx, fy - hh - 12); }
 }
+/* h1: a small hand in an ochre ring marks what can be touched; it breathes until it has been used */
+function touchXY(h, S) { var q = h.at ? h.at(S.t, S) : h.box && !h.x && !h.y ? [(h.box[0] + h.box[2]) / 2, (h.box[1] + h.box[3]) / 2] : [h.x, h.y]; return q; }
+function touchOn(h, S) { if (cam.px < h.minPx || cam.px >= h.maxPx) return false; if (h.when) { try { return !!h.when(S.t, S); } catch (e) { S._err({ name: 'touch:' + h.id, band: 'touch' }, e); return false; } } return true; }
+function drawTouches(S, c, W, H) { var L = S.touches, i, now = performance.now() / 1000; for (i = 0; i < L.length; i++) { var h = L[i]; if (!h.ring || !touchOn(h, S)) continue; var q = touchXY(h, S), x = (q[0] - cam.x) * cam.px + W / 2, y = H / 2 - (q[1] - cam.y) * cam.px; if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+    var hot = rt.hoverTouch === h || rt._grab === h, r = rt.touch ? 15 : 13, k = h.used ? 0 : 0.5 + 0.5 * Math.sin(now * 3.2 + i); c.globalAlpha = 1;
+    if (!h.used) { c.beginPath(); c.arc(x, y, r + 3 + k * 7, 0, TAU); c.strokeStyle = 'rgba(214,146,38,' + (0.75 - 0.6 * k) + ')'; c.lineWidth = 2.4; c.stroke(); }
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = hot ? '#e2a536' : 'rgba(250,226,164,0.96)'; c.fill(); c.strokeStyle = '#3a2a20'; c.lineWidth = 1.3; c.stroke(); touchIcon(c, x, y, r / 13, h.icon); }
+  c.globalAlpha = 1; }
+function touchIcon(c, x, y, k, kind) { c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = '#3a2a20'; c.fillStyle = '#fff6e0'; c.lineWidth = 1.25; c.lineJoin = c.lineCap = 'round';
+  if (kind === 'turn') { c.beginPath(); c.arc(0, 0, 6, -2.4, 1.9); c.stroke(); c.beginPath(); c.moveTo(-7.4, -6.2); c.lineTo(-4.3, -4); c.lineTo(-7.6, -2); c.stroke(); c.beginPath(); c.arc(0, 0, 1.6, 0, TAU); c.fill(); c.stroke(); }
+  else if (kind === 'drag') { c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.moveTo(-5, -3); c.lineTo(-8, 0); c.lineTo(-5, 3); c.moveTo(5, -3); c.lineTo(8, 0); c.lineTo(5, 3); c.stroke(); c.beginPath(); c.arc(0, 0, 2.6, 0, TAU); c.fill(); c.stroke(); }
+  else { if (kind === 'rub') { c.beginPath(); c.moveTo(-8, -6); c.quadraticCurveTo(-4, -9, 0, -6); c.quadraticCurveTo(4, -3, 8, -6); c.stroke(); c.translate(0, 2); }
+    c.beginPath(); c.moveTo(-1.6, 1.5); c.lineTo(-1.6, -5.6); c.quadraticCurveTo(0, -7.4, 1.6, -5.6); c.lineTo(1.6, -0.6); c.quadraticCurveTo(5.8, -0.4, 5.6, 2.4); c.quadraticCurveTo(5.4, 6.6, 2.8, 7.4); c.lineTo(-1.4, 7.4); c.quadraticCurveTo(-4, 5, -5.4, 2.2); c.quadraticCurveTo(-5, 0.4, -3.2, 1.2); c.closePath(); c.fill(); c.stroke(); }
+  c.restore(); }
 function tip(c, text, x, y) { c.font = '15px ' + FONT_T; var w = c.measureText(text).width + 16; x = clamp(x, w / 2 + 4, rt.W - w / 2 - 4); y = Math.max(16, y); c.fillStyle = 'rgba(58,42,32,0.94)'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - 11, w, 22, 4); else c.rect(x - w / 2, y - 11, w, 22); c.fill(); c.fillStyle = '#f4eedc'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y + 0.5); }
 
 /* ---------- style pass: background wash and sheet edge ---------- */
@@ -3967,6 +3989,12 @@ rt.tourGo = function (i) { var S = rt.S; if (!S || !S.tour.length) return; var n
   if (rt.ui.onTour) rt.ui.onTour(i, s); };
 /* move the scene clock to time t (forward: stepped; backward: reset, then stepped). Deterministic like XS.dev.setTime. */
 rt.jumpTo = function (t, fixed) { var S = rt.S; if (!S || !(t >= 0)) return; if (t < S.t - 1e-9) S.reset(); var dt = fixed || clamp((t - S.t) / 600, 1 / 30, 0.5); /* at most ~600 steps */ while (S.t < t - 1e-9) S.step(Math.min(dt, t - S.t)); };
+/* h1: the time line. rt.showing() = the timed action that runs now (12 s or longer); rt.scrub(id, sec) takes it to a moment: forward by stepping,
+   backward by a reset at the moment it was started (toggles that were on are switched on again) and stepping */
+rt.showing = function () { var S = rt.S, b = null, i, a; if (S) for (i = 0; i < S.actions.length; i++) { a = S.actions[i]; if (!a.toggle && a.running && a.duration >= 12 && (!b || a.t0 > b.t0)) b = a; } return b; };
+rt.scrub = function (id, sec, t0) { var S = rt.S, a = S && S.actionMap[id], i, n, d, on; if (!a) return; sec = clamp(sec, 0, a.duration);
+  if (!a.running || S.t - a.t0 > sec + 1e-6) { if (t0 == null) t0 = a.t0; on = S.actions.filter(function (q) { return q.toggle && q.on; }); S.reset(); S.t = t0; on.forEach(function (q) { S.fire(q.id); }); S.fire(id); }
+  delete rt._actCamOff[id]; d = a.t0 + sec - S.t; if (d > 1e-6) { n = Math.min(160, Math.ceil(d / 0.1)); for (i = 0; i < n; i++) S.step(d / n); } };
 rt.tourStop = function () { rt.tourIdx = -1; if (rt.ui.onTour) rt.ui.onTour(-1, null); };
 
 /* ---------- main loop ---------- */
@@ -3975,7 +4003,7 @@ function loop(now) {
   raf = requestAnimationFrame(loop);
   var rdt = (now - last) / 1000 || 0, dt = Math.min(0.1, rdt); last = now; var S = rt.S; if (!S || document.hidden) return;
   if (baseJob && !baseJob.done) { baseJob.run(14); if (rt.ui.onProgress) rt.ui.onProgress(baseJob.done ? 1 : 0.5); }
-  var sdt = dt * rt.speed; if (sdt > 0) { var n = Math.max(1, Math.ceil(sdt / 0.05)); for (var i = 0; i < n; i++) S.step(sdt / n); } else S.dt = 0;
+  var sdt = rt.hold ? 0 : dt * rt.speed; if (sdt > 0) { var n = Math.max(1, Math.ceil(sdt / 0.05)); for (var i = 0; i < n; i++) S.step(sdt / n); } else S.dt = 0;
   updateCam(dt); render(sdt); autoQuality(rdt);
   rt.stats.frame++; if (rt.ui.onFrame) rt.ui.onFrame(S, dt);
 }
@@ -4011,7 +4039,7 @@ rt.open = function (id) { if (XS.lang !== 'en' && !XS.dictReady(id)) return XS.l
     if (rt.ui.onScene) rt.ui.onScene(S); return S;
   });
 };
-rt.close = function () { rt.stop(); sprReset(); SPR.S = null; rt.S = null; rt.loading = null; job = null; baseJob = null; cur.valid = false; base.valid = false; rt.follow = null; rt.openHotspot = null; };
+rt.close = function () { rt.stop(); rt.hold = false; rt._grab = null; rt.hoverTouch = null; sprReset(); SPR.S = null; rt.S = null; rt.loading = null; job = null; baseJob = null; cur.valid = false; base.valid = false; rt.follow = null; rt.openHotspot = null; };
 
 function def0(v, d) { return typeof v === 'number' && v > 0 ? v : d; }
 /* ---------- input ---------- */
@@ -4022,10 +4050,12 @@ function bindInput(cv) {
   rt.touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function camOff() { var S = rt.S; if (S) for (var i = 0; i < S.actions.length; i++) if (S.actions[i].running || S.actions[i].on) rt._actCamOff[S.actions[i].id] = S.actions[i].count; }
+  function world(p) { return [cam.x + (p[0] - rt.W / 2) / cam.px, cam.y - (p[1] - rt.H / 2) / cam.px]; }
+  function grabbed(phase, p, dx, dy) { var h = rt._grab, w = world(p), res; try { res = h.drag(rt.S, w[0], w[1], phase, dx || 0, dy || 0); } catch (e) { rt.S._err({ name: 'touch:' + h.id, band: 'touch' }, e); } return res; }
   function two() { var it = pts.values(), a = it.next().value, b = it.next().value; gx = (a[0] + b[0]) / 2; gy = (a[1] + b[1]) / 2; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   cv.addEventListener('pointerdown', function (e) {
     if (!rt.S || (e.pointerType === 'mouse' && e.button > 1)) return; var touch = e.pointerType !== 'mouse'; if (touch !== rt.touch) { rt.touch = touch; rt._camDirty = true; } if (touch) { rt.hover = null; rt.hoverPerson = null; }
-    if (pts.size >= 2) return; camOff(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} var p = pos(e); pts.set(e.pointerId, p);
+    if (pts.size >= 2) return; var p = pos(e); if (!pts.size) { var th = pickTouch(p[0], p[1], touch, true); if (th) { rt._grab = th; if (grabbed('start', p) === false) rt._grab = null; else th.used++; } } else if (rt._grab) { grabbed('end', p); rt._grab = null; } if (!rt._grab) camOff(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} pts.set(e.pointerId, p);
     if (pts.size === 1) { panned = false; multi = false; downX = p[0]; downY = p[1]; rt.dragging = true; cam.vx = cam.vy = 0; cam.fly = null; cam.anchor = null; cam.tx = cam.x; cam.ty = cam.y; cam.tpx = cam.px; lastT = e.timeStamp; }
     else { multi = true; cam.vx = cam.vy = 0; cam.fly = null; cam.anchor = null; cam.tx = cam.x; cam.ty = cam.y; cam.tpx = cam.px; gd = two(); }
   });
@@ -4033,6 +4063,7 @@ function bindInput(cv) {
     if (!rt.S) return; var p = pos(e), prev = pts.get(e.pointerId);
     if (!prev) { if (e.pointerType === 'mouse' && !pts.size) hoverAt(p[0], p[1]); return; }
     var dx = p[0] - prev[0], dy = p[1] - prev[1];
+    if (pts.size === 1 && rt._grab) { if (Math.hypot(p[0] - downX, p[1] - downY) > (rt.touch ? 9 : 4)) panned = true; pts.set(e.pointerId, p); grabbed('move', p, dx / cam.px, -dy / cam.px); return; }
     if (pts.size === 1) {
       if (!panned) { if (Math.hypot(p[0] - downX, p[1] - downY) <= (rt.touch ? 9 : 4)) return; panned = true; dx = 0; dy = 0; /* the drag starts here: no jump by the slop */ if (rt.follow) rt.setFollow(null); }
       pts.set(e.pointerId, p); cam.tx -= dx / cam.px; cam.ty += dy / cam.px; clampCam(cam, 'tx', 'ty', 'tpx'); cam.x = cam.tx; cam.y = cam.ty;
@@ -4047,6 +4078,7 @@ function bindInput(cv) {
   });
   function up(e) {
     if (!pts.has(e.pointerId)) return; var p = pos(e), cancelled = e.type === 'pointercancel'; pts.delete(e.pointerId);
+    if (rt._grab) { var gh = rt._grab; grabbed('end', p); rt._grab = null; if (!panned && !cancelled && gh.tap) { var gw = world(p); gh.tap(rt.S, gw[0], gw[1]); } if (!pts.size) { rt.dragging = false; cam.vx = cam.vy = 0; tapT = 0; cv.style.cursor = ''; return; } }
     if (pts.size) { cam.vx = cam.vy = 0; lastT = e.timeStamp; return; } /* one finger of a pinch lifted: the other carries on panning, no jump */
     rt.dragging = false; cv.style.cursor = ''; var now = e.timeStamp; if (now - lastT > 120 || multi) cam.vx = cam.vy = 0;
     if (multi || panned || cancelled) { tapT = 0; return; }
@@ -4056,7 +4088,7 @@ function bindInput(cv) {
   /* double tap / double click: zoom in about the spot; at the closest zoom it returns to the opening view */
   function dbl(x, y, out) { if (out) { rt.zoomAt(x, y, 0.4); return; } if (cam.tpx >= rt.maxPx * 0.97) { rt.home(false); return; } if (rt.follow) { cam.tpx = clamp(cam.tpx * 2.2, rt.minPx, rt.maxPx); return; } rt.zoomAt(x, y, 2.2); }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('pointerleave', function () { rt.hover = null; rt.hoverPerson = null; });
+  cv.addEventListener('pointerleave', function () { rt.hover = null; rt.hoverPerson = null; rt.hoverTouch = null; });
   /* fingers: no page scroll, rubber-banding, browser zoom, long-press callout or synthetic mouse events on the drawing (pointer events still arrive) */
   cv.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
   cv.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -4073,10 +4105,16 @@ function bindInput(cv) {
 /* m9: fingers get wider hit areas than the mouse (pins 24 px, people their own radius + 12 px, at least 24 px), and the nearest one wins */
 function pickHotspot(x, y, rad) { if (!rt.labels) return null; var best = null, bd = (rad || 14) * (rad || 14); for (var i = 0; i < shown.length; i++) { var h = shown[i], dx = h.sx - x, dy = h.sy - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = h; } } return best; }
 function pickPerson(x, y, slop) { var best = null, bd = 1e9; slop = slop || 0; for (var i = 0; i < hits.n; i++) { var dx = hits.x[i] - x, dy = hits.y[i] - y, r = hits.r[i] + slop, d = dx * dx + dy * dy; if (slop && r < 24) r = 24; if (d < r * r && d < bd) { bd = d; best = hits.p[i]; } } return best; }
-function hoverAt(x, y) { var h = pickHotspot(x, y); rt.hover = h; rt.hoverPerson = h ? null : pickPerson(x, y); rt.canvas.style.cursor = h || rt.hoverPerson ? 'pointer' : ''; }
+/* h1: the thing to touch under a point, nearest first; drag: only those that can be dragged */
+function pickTouch(x, y, touch, drag) { var S = rt.S, L = S.touches, best = null, bd = 1e9, i; if (!rt.labels) return null; for (i = 0; i < L.length; i++) { var h = L[i]; if (drag ? !h.drag : !h.tap) continue; if (!touchOn(h, S)) continue; var wx = cam.x + (x - rt.W / 2) / cam.px, wy = cam.y - (y - rt.H / 2) / cam.px, q, d, m = (touch ? 24 : 13) / cam.px;
+    if (h.box) { if (wx < h.box[0] || wx > h.box[2] || wy < h.box[1] || wy > h.box[3]) continue; d = 1e6 + (h.box[2] - h.box[0]) * (h.box[3] - h.box[1]); } else { q = touchXY(h, S); d = Math.hypot(q[0] - wx, q[1] - wy); if (d > Math.max(h.r, m)) continue; }
+    if (d < bd) { bd = d; best = h; } } return best; }
+rt.pickTouch = pickTouch;
+function hoverAt(x, y) { var tt = rt.S.touches.length ? pickTouch(x, y, false, false) || pickTouch(x, y, false, true) : null; rt.hoverTouch = tt; if (tt && !pickHotspot(x, y)) { rt.hover = null; rt.hoverPerson = null; rt.canvas.style.cursor = tt.drag ? 'grab' : 'pointer'; return; } var h = pickHotspot(x, y); rt.hover = h; rt.hoverPerson = h ? null : pickPerson(x, y); rt.canvas.style.cursor = h || rt.hoverPerson ? 'pointer' : ''; }
 function clickAt(x, y, touch) {
   var h = pickHotspot(x, y, touch ? 24 : 14), p;
   if (h && touch && Math.hypot(h.sx - x, h.sy - y) > 14 && (p = pickPerson(x, y, 0))) h = null; /* a finger in a pin's outer ring but squarely on a person means the person */
+  var tt = h ? null : pickTouch(x, y, touch, false); if (tt) { tt.used++; try { tt.tap(rt.S, cam.x + (x - rt.W / 2) / cam.px, cam.y - (y - rt.H / 2) / cam.px); } catch (e) { rt.S._err({ name: 'touch:' + tt.id, band: 'touch' }, e); } return true; }
   if (h) { rt.openSpot(h === rt.openHotspot ? null : h); return true; }
   p = p || pickPerson(x, y, touch ? 12 : 0); if (p) { rt.setFollow(p === rt.follow ? null : p); return true; }
   if (rt.openHotspot) rt.openSpot(null); return false;
@@ -4266,7 +4304,7 @@ ui.init = function () {
     $('xs-scale').textContent = '1 : ' + fmt(Math.round(3779.5 / px));
   };
   function fmt(n) { return n >= 1000 ? Math.round(n / 10) * 10 : n; }
-  rt.ui.relang = function () { buildActions(); updateActions(true); fNote = ''; if (rt.follow) { $('xs-follow-role').textContent = T(rt.follow.role || ''); updateFollow(); }
+  rt.ui.relang = function () { scA = null; buildActions(); updateActions(true); fNote = ''; if (rt.follow) { $('xs-follow-role').textContent = T(rt.follow.role || ''); updateFollow(); }
     if (rt.tourIdx >= 0 && S.tour[rt.tourIdx]) { var s = S.tour[rt.tourIdx]; $('xs-tour-title').textContent = T(s.title || ''); $('xs-tour-text').textContent = T(s.text || ''); } else if (rt.openHotspot) { var h = rt.openHotspot; rt.openHotspot = null; rt.openSpot(h); } };
   /* ----- toolbar ----- */
   function setLabels(on) { rt.labels = on; $('xs-btn-labels').setAttribute('aria-pressed', on ? 'true' : 'false'); if (!on) { rt.openSpot(null); } }
@@ -4282,7 +4320,11 @@ ui.init = function () {
   /* actions menu */
   var actRows = [];
   function buildActions() {
-    var list = $('xs-actions-list'); list.textContent = ''; actRows = [];
+    var list = $('xs-actions-list'), hands = S.touches.filter(function (h) { return h.menu; }), mh = $('xs-menuhead-sets'); list.textContent = ''; actRows = [];
+    if (mh) mh.textContent = hands.length ? T('With your own hands') : T('Set pieces');
+    hands.forEach(function (h) { var b = el('button', 'xs-action xs-hand'); b.type = 'button'; var top = el('span', 'xs-action-top'); top.appendChild(el('span', 'xs-action-label', T(h.title))); top.appendChild(el('span', 'xs-action-state', T('TRY IT'))); b.appendChild(top); if (h.desc) b.appendChild(el('span', 'xs-action-desc', T(h.desc))); b.appendChild(el('span', 'xs-action-bar'));
+      b.onclick = function () { hideHint(); closeMenus(); rt.setFollow(null); if (rt.tourIdx >= 0) rt.tourStop(); if (h.go) h.go(S); var v = h.view, hh = v.h || v.w * 0.6, px = Math.min(rt.W / v.w, (rt.H - 150) / hh); rt.flyTo(v.x, v.y, px); }; list.appendChild(b); });
+    if (hands.length) list.appendChild(el('div', 'xs-menuhead', T('Set pieces')));
     S.actions.forEach(function (a) {
       var b = el('button', 'xs-action'); b.type = 'button'; var top = el('span', 'xs-action-top'); top.appendChild(el('span', 'xs-action-label', T(a.label))); var stt = el('span', 'xs-action-state', a.toggle ? T('OFF') : T('READY')); top.appendChild(stt); b.appendChild(top);
       if (a.desc) b.appendChild(el('span', 'xs-action-desc', T(a.desc))); var bar = el('span', 'xs-action-bar'), fill = el('i'); bar.appendChild(fill); b.appendChild(bar);
@@ -4299,6 +4341,24 @@ ui.init = function () {
   function closeMenus() { $('xs-actions').hidden = true; $('xs-btn-actions').setAttribute('aria-expanded', 'false'); cards(); }
   $('xs-btn-actions').onclick = function (e) { var m = $('xs-actions'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); if (!m.hidden) { updateActions(true); m.scrollTop = 0; if (rt.openHotspot) rt.openSpot(null); /* the pin card sits where the menu opens */ if (phone() && rt.tourIdx >= 0) rt.tourStop(); } cards(); e.stopPropagation(); };
   $('xs-actions-close').onclick = closeMenus;
+  /* the time line: drag to go back and forth through the set piece that is running */
+  var sc = $('xs-scrub'), scT = $('xs-scrub-track'), scK = $('xs-scrub-knob'), scF = $('xs-scrub-fill'), scL = $('xs-scrub-label'), scA = null, scDrag = false, scTo = -1;
+  function scPaint(u) { u = clamp(u, 0, 1); scF.style.transform = 'scaleX(' + u.toFixed(4) + ')'; scK.style.left = (u * 100).toFixed(2) + '%'; scT.setAttribute('aria-valuenow', Math.round(u * 100)); }
+  function scStep() { /* once a frame */
+    if (!S) return; var a = scDrag ? scA : rt.showing();
+    if (scDrag && scTo >= 0) { rt.scrub(scA.id, scTo * scA.duration, scA._t0); scTo = -1; }
+    var show = !!a && $('xs-tour').hidden; if (show && phone()) show = $('xs-spot').hidden && $('xs-follow').hidden && $('xs-actions').hidden;
+    if (sc.hidden === show) { sc.hidden = !show; viewer.classList.toggle('xs-scrubbing', show); }
+    if (!a) { scA = null; return; } if (a !== scA) { scA = a; hideHint(); scL.textContent = T(a.label); } if (!scDrag) { a._t0 = a.t0; scPaint((S.t - a.t0) / a.duration); }
+    var pl = rt.speed > 0 ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M4.500 2.500 13 8l-8.500 5.500z'; if (sc._pl !== pl) { sc._pl = pl; $('xs-scrub-ico').setAttribute('d', pl); } }
+  function scAt(e) { var r = scT.getBoundingClientRect(); scTo = clamp((e.clientX - r.left) / r.width, 0, 1); scPaint(scTo); }
+  scT.addEventListener('pointerdown', function (e) { if (!scA) return; e.preventDefault(); e.stopPropagation(); try { scT.setPointerCapture(e.pointerId); } catch (err) {} scDrag = true; sc.classList.add('xs-used'); rt.hold = true; rt.setFollow(null); sc.classList.add('xs-on'); scAt(e); });
+  scT.addEventListener('pointermove', function (e) { if (scDrag) scAt(e); });
+  function scUp() { if (!scDrag) return; if (scTo >= 0 && scA) { rt.scrub(scA.id, scTo * scA.duration, scA._t0); scTo = -1; } scDrag = false; rt.hold = false; sc.classList.remove('xs-on'); }
+  scT.addEventListener('pointerup', scUp); scT.addEventListener('pointercancel', scUp);
+  scT.addEventListener('keydown', function (e) { if (!scA) return; var k = e.key === 'ArrowRight' ? 2 : e.key === 'ArrowLeft' ? -2 : 0; if (!k) return; e.preventDefault(); e.stopPropagation(); rt.scrub(scA.id, S.t - scA.t0 + k, scA.t0); });
+  $('xs-scrub-play').onclick = function () { setSpeed(rt.speed > 0 ? 0 : 1); };
+  $('xs-scrub-end').onclick = function () { if (scA) rt.scrub(scA.id, scA.duration, scA.t0); };
   document.addEventListener('pointerdown', function (e) { var m = $('xs-actions'); if (!m.hidden && !m.contains(e.target) && e.target !== $('xs-btn-actions') && !$('xs-btn-actions').contains(e.target)) closeMenus(); });
   /* follow card */
   var fNote = '';
@@ -4312,7 +4372,7 @@ ui.init = function () {
     /* m9: a pin that the card would cover (or that sits under the top bar) slides into the free part of the view */
     if (h.sx != null && !rt.follow && S) { var f = freeBox(c), m = 26; rt.padB = phone() ? Math.max(0, rt.H - f[3]) : 0; var tx = clamp(h.sx, f[0] + m, f[2] - m), ty = clamp(h.sy, f[1] + m, f[3] - m); if ((tx !== h.sx || ty !== h.sy) && f[2] - f[0] > 2 * m && f[3] - f[1] > 2 * m) { var cam = rt.cam; rt.flyTo(cam.x + (h.sx - tx) / cam.px, cam.y - (h.sy - ty) / cam.px, cam.px, 0.55); } } }
   rt.ui.onHotspot = showSpot; $('xs-spot-close').onclick = function () { rt.openSpot(null); };
-  var fc = 0; rt.ui.onFrame = function () { if ((++fc & 7) === 0) { updateActions(false); updateFollow(); } };
+  var fc = 0; rt.ui.onFrame = function () { scStep(); if ((++fc & 7) === 0) { updateActions(false); updateFollow(); } };
   /* keys */
   document.addEventListener('keydown', function (e) {
     if (viewer.hidden || e.metaKey || e.ctrlKey || e.altKey) return; var tag = (e.target && e.target.tagName) || '';
