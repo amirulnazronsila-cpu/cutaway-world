@@ -4114,7 +4114,8 @@ function hoverAt(x, y) { var tt = rt.S.touches.length ? pickTouch(x, y, false, f
 function clickAt(x, y, touch) {
   var h = pickHotspot(x, y, touch ? 24 : 14), p;
   if (h && touch && Math.hypot(h.sx - x, h.sy - y) > 14 && (p = pickPerson(x, y, 0))) h = null; /* a finger in a pin's outer ring but squarely on a person means the person */
-  var tt = h ? null : pickTouch(x, y, touch, false); if (tt) { tt.used++; try { tt.tap(rt.S, cam.x + (x - rt.W / 2) / cam.px, cam.y - (y - rt.H / 2) / cam.px); } catch (e) { rt.S._err({ name: 'touch:' + tt.id, band: 'touch' }, e); } return true; }
+  var tt = pickTouch(x, y, touch, false); if (h && tt) { if (tt.box) tt = null; else { var tq = touchXY(tt, rt.S); if (Math.hypot((tq[0] - cam.x) * cam.px + rt.W / 2 - x, rt.H / 2 - (tq[1] - cam.y) * cam.px - y) > Math.hypot(h.sx - x, h.sy - y)) tt = null; else h = null; } } /* a pin and a hand side by side: the nearer one */
+  if (tt) { tt.used++; try { tt.tap(rt.S, cam.x + (x - rt.W / 2) / cam.px, cam.y - (y - rt.H / 2) / cam.px); } catch (e) { rt.S._err({ name: 'touch:' + tt.id, band: 'touch' }, e); } return true; }
   if (h) { rt.openSpot(h === rt.openHotspot ? null : h); return true; }
   p = p || pickPerson(x, y, touch ? 12 : 0); if (p) { rt.setFollow(p === rt.follow ? null : p); return true; }
   if (rt.openHotspot) rt.openSpot(null); return false;
