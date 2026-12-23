@@ -4275,10 +4275,12 @@ ui.init = function () {
     });
   })();
   if (XS.onGallery) XS.onGallery(grid, man);
+  if (XS.atlas) XS.atlas.doors(grid);
   }
+  ui.fromIndex = function () { fromGallery = true; };
   buildGallery();
   /* language switch: BM / EN, in the index and in every scene; the choice is remembered in this browser */
-  function langChanged() { XS.applyStatic(); buildGallery(); if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
+  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); XS.setLang(l === 'toggle' ? (XS.lang === 'ms' ? 'en' : 'ms') : l, rt.S && !viewer.hidden ? rt.S.id : null).then(langChanged); }); });
   function manOf(id) { return (XS.manifest || []).filter(function (x) { return x.id === id; })[0]; }
   function names(s) { var ti = T(s.def.title || s.id); $('xs-title').textContent = ti; $('xs-tb-subject').textContent = ti; $('xs-tb-sub').textContent = T(s.def.subtitle || 'SECTION A–A'); document.title = ti + ' · Cutaway World'; }
@@ -4289,7 +4291,8 @@ ui.init = function () {
   function route() {
     var id = decodeURIComponent(location.hash.replace(/^#/, ''));
     closeMenus();
-    if (!id) { rt.close(); viewer.hidden = true; gallery.hidden = false; root.classList.remove('xs-viewing'); fromGallery = false; document.title = 'Cutaway World'; if (XS.side) gallery.scrollTop = galleryY; else window.scrollTo(0, galleryY); return; }
+    if (XS.atlas && XS.atlas.is(id)) { rt.close(); if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0; viewer.hidden = true; gallery.hidden = true; root.classList.add('xs-viewing'); window.scrollTo(0, 0); XS.atlas.open(id); return; } if (XS.atlas) XS.atlas.close();
+    if (!id) { rt.close(); viewer.hidden = true; gallery.hidden = false; if (XS.atlas) XS.atlas.inside = false; root.classList.remove('xs-viewing'); fromGallery = false; document.title = 'Cutaway World'; if (XS.side) gallery.scrollTop = galleryY; else window.scrollTo(0, galleryY); return; }
     if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0;
     gallery.hidden = true; viewer.hidden = false; root.classList.add('xs-viewing'); window.scrollTo(0, 0); setLoading(T('Inking the scene…'));
     var m = (XS.manifest || []).filter(function (x) { return x.id === id; })[0];

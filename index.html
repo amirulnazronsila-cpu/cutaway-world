@@ -377,7 +377,7 @@ html.xs-viewing,html.xs-viewing body{overflow:hidden;overscroll-behavior:none}
 .xs-pass-h h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:27px;line-height:1.05;color:var(--ink)}
 .xs-pass-h span{font-family:var(--f-text);font-size:18.5px;color:var(--rust)}
 .xs-pass p{margin:5px 0 0;font-family:var(--f-serif);font-size:16.5px;line-height:1.35;color:var(--ink2);max-width:80ch}
-.xs-pass-row{display:flex;flex-wrap:wrap;gap:9px 8px;margin-top:12px}
+.xs-pass-row{display:flex;flex-wrap:wrap;gap:9px 5px;margin-top:12px}
 .xs-pass-row button{--p:0%;position:relative;width:52px;height:52px;padding:4px;border:0;border-radius:50%;cursor:pointer;background:conic-gradient(#3d7a4a var(--p),var(--paper3) 0)}
 .xs-pass-row img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;filter:grayscale(.85) opacity(.62);border:1.5px solid var(--card)}
 .xs-pass-row button.xs-some img{filter:grayscale(.25)}
@@ -471,6 +471,58 @@ html.xs-canturn #xs-btn-turn{display:inline-flex}
 }
 @media(max-width:349px){.xs-tr{gap:3px}.xs-tr>*{min-width:0}.xs-tr>.xs-seg{min-width:72px}.xs-tr .xs-btn{min-width:0;padding:0}.xs-tr .xs-btn .xs-lbl{font-size:10px;letter-spacing:0}}
 @media(max-width:930px){.xs-mast-r{align-items:flex-start}}
+/* ---------- the world map and the timeline (play/atlas.js) ---------- */
+#xs-atlas{position:fixed;inset:0;background:var(--paper);overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#xs-atlas>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+.xs-at-pad{position:absolute;padding-bottom:var(--sb);visibility:hidden}
+.xs-at-l{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:stretch}
+.xs-at-l h1{margin:0;padding:0 14px;display:flex;align-items:center;font-family:var(--f-display);font-weight:400;font-size:23px;line-height:1;border-left:0;border-radius:0 6px 5px 0;white-space:nowrap}
+.xs-at-l .xs-back{border-radius:5px 0 0 6px}
+.xs-at-r{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px}
+.xs-at-r .xs-sw .xs-btn{height:44px;white-space:nowrap;background:rgba(var(--c1),.95)}.xs-at-r .xs-sw .xs-btn[aria-pressed="true"]{background:var(--ink)}
+.xs-at-r .xs-sw{width:auto}.xs-at-r .xs-sw .xs-btn{flex:0 0 auto;padding:0 11px}
+.xs-at-r>.xs-btn{height:44px;min-width:44px;padding:0 10px}
+.xs-at-z{position:absolute;right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));display:flex;flex-direction:column;gap:7px}
+.xs-at-z .xs-btn{width:42px;height:42px;padding:0;font-size:25px}.xs-at-z svg{width:18px;height:18px}
+.xs-at-time .xs-at-z{display:none}
+#xs-at-card{right:calc(12px + var(--sr));top:calc(68px + var(--st));width:min(380px,calc(100% - 24px));max-height:calc(100% - 150px);overflow:auto;padding:15px 16px 15px;z-index:3;touch-action:pan-y;overscroll-behavior:contain}
+.xs-at-top{display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:start;padding-right:26px}
+.xs-at-top img{width:112px;height:112px;object-fit:cover;border:1.5px solid var(--ink);background:var(--paper3)}
+.xs-at-k{font-family:var(--f-text);font-size:17px;line-height:1.15;color:var(--rust);margin-bottom:3px;padding-right:20px}
+.xs-at-top .xs-at-k{padding:0}
+#xs-at-card h3{padding:0 20px 0 0;font-size:25px}.xs-at-top h3{padding:0!important}
+.xs-at-e{font-family:var(--f-serif);font-size:15.500px;line-height:1.25;color:var(--ink2);margin-top:4px}
+.xs-at-f{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:11px 0 0;padding-top:9px;border-top:1px dashed var(--line2);font-family:var(--f-text);font-size:17px;line-height:1.25}
+.xs-at-f dt{color:var(--muted)}.xs-at-f dd{margin:0;color:var(--ink)}
+#xs-at-card .xs-at-n{font-size:16.500px;line-height:1.25;color:var(--ink2);margin-top:7px}
+#xs-at-card .xs-at-m{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line2)}
+.xs-at-nav{display:flex;gap:9px;margin-top:12px}
+.xs-at-nav .xs-btn{flex:1 1 0;border:1.5px solid var(--ink);height:44px;text-decoration:none;color:var(--ink);background:rgba(var(--c2),.6);white-space:nowrap;padding:0 8px}
+.xs-at-nav .xs-at-go{background:#a4492f;border-color:#a4492f;color:#fff9e8;flex:1.2 1 0}
+.xs-at-nav .xs-at-go:hover{background:#8c3c26}
+html[data-night="1"] .xs-at-top img{filter:brightness(.82)}
+@media (max-width:640px){
+  .xs-at-l h1,.xs-at-l .xs-back span{display:none}
+  .xs-at-l .xs-back{border-radius:5px 6px 5px 6px}
+  #xs-at-card{left:calc(10px + var(--sl));right:calc(10px + var(--sr));top:auto;bottom:calc(12px + var(--sb));width:auto;max-height:52%}
+  #xs-atlas.xs-hascard .xs-at-z{display:none}
+}
+@media (max-height:500px) and (min-width:641px){
+  .xs-at-l h1{display:none}.xs-at-l .xs-back{border-radius:5px 6px 5px 6px}
+  #xs-at-card{top:calc(64px + var(--st));max-height:calc(100% - 74px - var(--st) - var(--sb));width:min(330px,46%);padding:11px 13px}
+  .xs-at-top{grid-template-columns:76px 1fr;gap:10px}.xs-at-top img{width:76px;height:76px}#xs-at-card h3{font-size:22px}.xs-at-e{font-size:14.500px}
+  #xs-atlas.xs-hascard .xs-at-z{display:none}
+}
+/* the two doors on the first page */
+.xs-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px}
+.xs-door{display:block;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:3px 8px 4px 9px/8px 3px 9px 4px;background:rgba(var(--c2),.6);overflow:hidden;transition:transform .18s ease}
+.xs-door:hover,.xs-door:focus-visible{transform:translateY(-3px)}
+.xs-door img{display:block;width:100%;height:auto;aspect-ratio:800/360;object-fit:cover;border-bottom:1.5px solid var(--ink);background:var(--paper3)}
+.xs-door>div{padding:9px 15px 11px}
+.xs-door h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:27px;line-height:1.05}
+.xs-door p{margin:3px 0 0;font-family:var(--f-serif);font-size:16.500px;line-height:1.3;color:var(--ink2)}
+html[data-night="1"] .xs-door img{filter:brightness(.82)}
+@media (max-width:640px){.xs-doors{grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}.xs-door>div{padding:7px 10px 9px}.xs-door h3{font-size:22px}.xs-door p{font-size:14.500px;line-height:1.25}}
 </style>
 
 <main id="xs-gallery">
@@ -587,6 +639,14 @@ html.xs-canturn #xs-btn-turn{display:inline-flex}
   <div id="xs-loading" hidden><span id="xs-loading-text">Inking the scene…</span><i></i></div>
 </section>
 
+<section id="xs-atlas" hidden>
+  <canvas tabindex="0"></canvas><span class="xs-at-pad" aria-hidden="true"></span>
+  <div class="xs-at-l"><a class="xs-back xs-chip" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2 4 8l6 6"/></svg><span></span></a><h1 class="xs-at-title xs-chip"></h1></div>
+  <div class="xs-at-r"><div class="xs-sw" role="group"><button class="xs-btn" type="button" data-at="map" aria-pressed="false"><span></span></button><button class="xs-btn" type="button" data-at="time" aria-pressed="false"><span></span></button></div><button id="xs-btn-set3" class="xs-btn xs-chip" type="button" aria-haspopup="dialog" title="Settings" aria-label="Settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.500h6M12 4.500h2M2 11.500h2M8 11.500h6"/><circle cx="10" cy="4.500" r="1.900"/><circle cx="6" cy="11.500" r="1.900"/></svg></button></div>
+  <div class="xs-at-z"><button class="xs-btn xs-chip" type="button" data-z="2.2" title="Zoom in" aria-label="Zoom in">+</button><button class="xs-btn xs-chip" type="button" data-z="0.45" title="Zoom out" aria-label="Zoom out">−</button><button class="xs-btn xs-chip" type="button" data-z="0" title="Show everything" aria-label="Show everything"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+  <aside id="xs-at-card" class="xs-cardbox" hidden aria-live="polite"></aside>
+</section>
+
 <section id="xs-set" hidden role="dialog" aria-modal="true" aria-labelledby="xs-set-h">
   <div class="xs-cardbox xs-set-c">
     <button id="xs-set-x" class="xs-x" type="button" aria-label="Close">×</button>
@@ -611,7 +671,8 @@ html.xs-canturn #xs-btn-turn{display:inline-flex}
 <script src="play/sound.js"></script>
 <script src="play/version.js"></script>
 <script src="play/comfort.js"></script>
-<script>XS.comfort.early(); XS.ui.init(); XS.game.init(); XS.snd.init(); XS.comfort.init();</script>
+<script src="play/atlas.js"></script>
+<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.snd.init(); XS.comfort.init();</script>
 <script src="app.js"></script>
 <script>/* the name of the place ends where the buttons begin, in every window and both languages */ (function () { var tl = document.querySelector('.xs-tl'), tr = document.querySelector('.xs-tr'); function fit() { if (!tl.offsetParent && !tl.getClientRects().length) return; tl.style.maxWidth = ''; var a = XS.box(tl), m = 1e9; Array.prototype.forEach.call(tr.children, function (e) { var r = XS.box(e); if (r.width && r.top < a.bottom && r.bottom > a.top && r.left > a.left) m = Math.min(m, r.left); }); if (m < 1e9 && a.right > m - 8) tl.style.maxWidth = Math.max(60, m - a.left - 8) + 'px'; } if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(tr); ro.observe(document.getElementById('xs-title')); Array.prototype.forEach.call(tr.children, function (e) { ro.observe(e); }); } window.addEventListener('resize', fit); })();</script>
 
