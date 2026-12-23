@@ -3460,6 +3460,11 @@ sp.count = function () { var o = cnt0.call(this), n = 0; for (var i = 0; i < thi
 (function () {
 'use strict';
 var XS = window.XS, INK = XS.INK, clamp = XS.clamp, TAU = XS.TAU, K = XS.kit;
+/* s1: the page can lie on its side while the phone stands upright (html.xs-side, play/comfort.js): it is then turned by a quarter, and what the browser reports in
+   screen coordinates is turned back here. XS.at(e) = the point of an event, XS.box(el) = the rectangle of an element, both as the page sees them */
+XS.side = false;
+XS.at = function (e) { return XS.side ? [e.clientY, window.innerWidth - e.clientX] : [e.clientX, e.clientY]; };
+XS.box = function (el) { var r = el.getBoundingClientRect(), w; if (!XS.side) return r; w = window.innerWidth; return { left: r.top, right: r.bottom, top: w - r.right, bottom: w - r.left, width: r.height, height: r.width }; };
 var rt = XS.rt = { canvas: null, ctx: null, S: null, W: 0, H: 0, dpr: 1, speed: 1, labels: true, follow: null, hover: null, hoverPerson: null, openHotspot: null, ui: {}, running: false, sync: false, frameMs: 0, tourIdx: -1, loading: null, stats: { frame: 0, dyn: 0, people: 0, job: 0 }, maxPx: 220, minPx: 1 };
 var cam = rt.cam = { x: 0, y: 0, px: 10, tx: 0, ty: 0, tpx: 10, anchor: null, vx: 0, vy: 0, fly: null, moving: false };
 var g = new XS.G(), gs = new XS.G();
@@ -4022,7 +4027,7 @@ rt.tourStop = function () { rt.tourIdx = -1; if (rt.ui.onTour) rt.ui.onTour(-1, 
 /* ---------- main loop ---------- */
 var last = 0, raf = 0;
 function loop(now) {
-  raf = requestAnimationFrame(loop);
+  raf = requestAnimationFrame(loop); if (rt.saver && now - last < (rt.idle ? 110 : 38)) return; /* s1: battery saver: about 24 pictures a second, 9 when nobody has touched the page for a while */
   var rdt = (now - last) / 1000 || 0, dt = Math.min(0.1, rdt); last = now; var S = rt.S; if (!S || document.hidden) return;
   if (baseJob && !baseJob.done) { baseJob.run(14); if (rt.ui.onProgress) rt.ui.onProgress(baseJob.done ? 1 : 0.5); }
   var sdt = rt.hold ? 0 : dt * rt.speed; if (sdt > 0) { var n = Math.max(1, Math.ceil(sdt / 0.05)); for (var i = 0; i < n; i++) S.step(sdt / n); } else S.dt = 0;
@@ -4034,7 +4039,7 @@ function loop(now) {
    is opened: a slightly softer picture instead of a stuttering one. Never active at devicePixelRatio 1. XS.rt.autoQuality = false turns it off. */
 var aq = { n: 0, sum: 0, wait: 0 };
 function autoQuality(dt) {
-  if (rt.autoQuality === false || rt.sync || rt.dpr <= 1) return;
+  if (rt.autoQuality === false || rt.sync || rt.saver || rt.dpr <= 1) return;
   if (aq.wait > 0) { aq.wait--; return; } if (!(dt > 0) || dt >= 0.6) return;   /* skip the frames right after a change, and hitches (tab switches, loading) */
   aq.sum += dt; if (++aq.n < 12 || aq.sum < (rt.touch ? 1.2 : 2)) return; var avg = aq.sum / aq.n; aq.n = 0; aq.sum = 0;
   /* m9: touch devices decide after 1.2 s, and a frame slower than 55 ms goes straight to 1x (two seconds per step was a long stutter on a slow phone) */
@@ -4043,7 +4048,7 @@ function autoQuality(dt) {
 rt.start = function () { if (rt.running) return; rt.running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
 rt.stop = function () { rt.running = false; cancelAnimationFrame(raf); };
 rt.resize = function () {
-  var cv = rt.canvas; if (!cv) return; var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, rt.dprCap || 2), W = Math.max(50, Math.round(r.width)), H = Math.max(50, Math.round(r.height));
+  var cv = rt.canvas; if (!cv) return; var r = XS.box(cv), dpr = Math.min(window.devicePixelRatio || 1, rt.dprCap || 2, rt.saver ? 1.25 : 9), W = Math.max(50, Math.round(r.width)), H = Math.max(50, Math.round(r.height));
   if (rt.maxCanvasPx && W * H * dpr * dpr > rt.maxCanvasPx) dpr = Math.max(1, Math.floor(Math.sqrt(rt.maxCanvasPx / (W * H)) * 4) / 4); /* m9: pixel budget for the canvas on phones and tablets (set by the app shell) */
   if (W === rt.W && H === rt.H && dpr === rt.dpr) return; var sized = W !== rt.W || H !== rt.H; rt.W = W; rt.H = H; rt.dpr = dpr; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   if (rt.S) { var atMin = cam.tpx <= rt.minPx * 1.02; limits(); /* m9: a change of resolution alone never moves the camera; a new size re-frames the opening view only if the camera still sits on it */
@@ -4070,7 +4075,7 @@ function bindInput(cv) {
      picks a pin or a person (wider hit areas for fingers), a double tap zooms in on the spot. rt.touch = the last pointer was a finger. */
   var pts = new Map(), panned = false, multi = false, lastT = 0, downX = 0, downY = 0, gx = 0, gy = 0, gd = 0, tapT = 0, tapX = 0, tapY = 0;
   rt.touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function pos(e) { var r = XS.box(cv), q = XS.at(e); return [q[0] - r.left, q[1] - r.top]; }
   function camOff() { var S = rt.S; if (S) for (var i = 0; i < S.actions.length; i++) if (S.actions[i].running || S.actions[i].on) rt._actCamOff[S.actions[i].id] = S.actions[i].count; }
   function world(p) { return [cam.x + (p[0] - rt.W / 2) / cam.px, cam.y - (p[1] - rt.H / 2) / cam.px]; }
   function grabbed(phase, p, dx, dy) { var h = rt._grab, w = world(p), res; try { res = h.drag(rt.S, w[0], w[1], phase, dx || 0, dy || 0); } catch (e) { rt.S._err({ name: 'touch:' + h.id, band: 'touch' }, e); } return res; }
@@ -4284,8 +4289,8 @@ ui.init = function () {
   function route() {
     var id = decodeURIComponent(location.hash.replace(/^#/, ''));
     closeMenus();
-    if (!id) { rt.close(); viewer.hidden = true; gallery.hidden = false; root.classList.remove('xs-viewing'); fromGallery = false; document.title = 'Cutaway World'; window.scrollTo(0, galleryY); return; }
-    if (!gallery.hidden) galleryY = window.scrollY || 0;
+    if (!id) { rt.close(); viewer.hidden = true; gallery.hidden = false; root.classList.remove('xs-viewing'); fromGallery = false; document.title = 'Cutaway World'; if (XS.side) gallery.scrollTop = galleryY; else window.scrollTo(0, galleryY); return; }
+    if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0;
     gallery.hidden = true; viewer.hidden = false; root.classList.add('xs-viewing'); window.scrollTo(0, 0); setLoading(T('Inking the scene…'));
     var m = (XS.manifest || []).filter(function (x) { return x.id === id; })[0];
     $('xs-title').textContent = m ? T(m.title) : id; $('xs-tb-subject').textContent = m ? T(m.title) : id;
@@ -4300,20 +4305,20 @@ ui.init = function () {
   viewer.addEventListener('touchmove', function (e) { var n = e.target; while (n && n !== viewer) { if (n.classList && (n.classList.contains('xs-cardbox') || n.id === 'xs-actions') && n.scrollHeight > n.clientHeight + 1) return; n = n.parentNode; } if (e.cancelable) e.preventDefault(); }, { passive: false });
   /* cards are bottom sheets on phones: a downward flick on one (while its text is scrolled to the top) puts it away */
   function sheet(card, close) { var y0 = 0, t0 = 0, on = false;
-    card.addEventListener('touchstart', function (e) { on = e.touches.length === 1 && card.scrollTop <= 0; y0 = e.touches[0].clientY; t0 = e.timeStamp; }, { passive: true });
-    card.addEventListener('touchmove', function (e) { if (!on) return; var dy = e.touches[0].clientY - y0; if (dy < -6 || card.scrollTop > 0) { on = false; card.style.transform = ''; return; } if (phone() && dy > 0) card.style.transform = 'translateY(' + Math.round(dy * 0.8) + 'px)'; }, { passive: true });
-    function end(e) { if (!on) return; on = false; var dy = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0; card.style.transform = ''; if (phone() && e.type === 'touchend' && (dy > 70 || (dy > 28 && e.timeStamp - t0 < 260))) close(); }
+    card.addEventListener('touchstart', function (e) { on = e.touches.length === 1 && card.scrollTop <= 0; y0 = XS.at(e.touches[0])[1]; t0 = e.timeStamp; }, { passive: true });
+    card.addEventListener('touchmove', function (e) { if (!on) return; var dy = XS.at(e.touches[0])[1] - y0; if (dy < -6 || card.scrollTop > 0) { on = false; card.style.transform = ''; return; } if (phone() && dy > 0) card.style.transform = 'translateY(' + Math.round(dy * 0.8) + 'px)'; }, { passive: true });
+    function end(e) { if (!on) return; on = false; var dy = (e.changedTouches && e.changedTouches[0] ? XS.at(e.changedTouches[0])[1] : y0) - y0; card.style.transform = ''; if (phone() && e.type === 'touchend' && (dy > 70 || (dy > 28 && e.timeStamp - t0 < 260))) close(); }
     card.addEventListener('touchend', end); card.addEventListener('touchcancel', end); }
   sheet($('xs-spot'), function () { rt.openSpot(null); }); sheet($('xs-tour'), function () { rt.tourStop(); }); sheet($('xs-follow'), function () { rt.setFollow(null); }); sheet($('xs-actions'), function () { closeMenus(); });
   function cards() { viewer.classList.toggle('xs-hascard', !$('xs-spot').hidden || !$('xs-tour').hidden || !$('xs-follow').hidden || !$('xs-actions').hidden);
     if (rt.padB && $('xs-spot').hidden && !rt.gaming) { rt.padB = 0; if (rt.S && !rt.cam.fly && !rt.dragging) rt.zoomAt(rt.W / 2, rt.H / 2, 1); } /* the sheet is gone: the camera settles back inside the sheet of paper */ }
   /* the part of the viewer a card leaves free: above a bottom sheet, or left of a side card; [x0, y0, x1, y1] in canvas pixels */
-  function freeBox(card) { var W = rt.W, H = rt.H, v = viewer.getBoundingClientRect(), r = card.getBoundingClientRect(), tb = viewer.querySelector('.xs-tl').getBoundingClientRect(), top = tb.bottom - v.top + 8;
+  function freeBox(card) { var W = rt.W, H = rt.H, v = XS.box(viewer), r = XS.box(card), tb = XS.box(viewer.querySelector('.xs-tl')), top = tb.bottom - v.top + 8;
     if (r.left - v.left > W * 0.35) return [0, top, r.left - v.left, H]; return r.top - v.top > H * 0.35 ? [0, top, W, r.top - v.top] : [0, top, W, H]; }
   /* ----- scene hooks ----- */
   var S = null, lastBar = '', hintT = 0;
   function hideHint() { $('xs-hint').classList.add('xs-gone'); }
-  canvas.addEventListener('pointerdown', function () { clearTimeout(hintT); hintT = setTimeout(hideHint, 900); });
+  canvas.addEventListener('pointerdown', function () { clearTimeout(hintT); hintT = setTimeout(hideHint, 900); }); window.addEventListener('xs-turned', hideHint);
   rt.ui.onScene = function (s) {
     S = s; names(s);
     buildActions(); $('xs-btn-tour').hidden = !s.tour.length; $('xs-btn-actions').hidden = !s.actions.length; setSpeed(1); setLabels(true); showTour(-1); showFollow(null); showSpot(null); lastBar = ''; rt._camDirty = true;
@@ -4376,7 +4381,7 @@ ui.init = function () {
     if (sc.hidden === show) { sc.hidden = !show; viewer.classList.toggle('xs-scrubbing', show); }
     if (!a) { scA = null; return; } if (a !== scA) { scA = a; hideHint(); scL.textContent = T(a.label); } if (!scDrag) { a._t0 = a.t0; scPaint((S.t - a.t0) / a.duration); }
     var pl = rt.speed > 0 ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M4.500 2.500 13 8l-8.500 5.500z'; if (sc._pl !== pl) { sc._pl = pl; $('xs-scrub-ico').setAttribute('d', pl); } }
-  function scAt(e) { var r = scT.getBoundingClientRect(); scTo = clamp((e.clientX - r.left) / r.width, 0, 1); scPaint(scTo); }
+  function scAt(e) { var r = XS.box(scT); scTo = clamp((XS.at(e)[0] - r.left) / r.width, 0, 1); scPaint(scTo); }
   scT.addEventListener('pointerdown', function (e) { if (!scA) return; e.preventDefault(); e.stopPropagation(); try { scT.setPointerCapture(e.pointerId); } catch (err) {} scDrag = true; sc.classList.add('xs-used'); rt.hold = true; rt.setFollow(null); sc.classList.add('xs-on'); scAt(e); });
   scT.addEventListener('pointermove', function (e) { if (scDrag) scAt(e); });
   function scUp() { if (!scDrag) return; if (scTo >= 0 && scA) { rt.scrub(scA.id, scTo * scA.duration, scA._t0); scTo = -1; } scDrag = false; rt.hold = false; sc.classList.remove('xs-on'); }
