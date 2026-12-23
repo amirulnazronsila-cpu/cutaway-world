@@ -66,4 +66,5 @@ A.init = function () { viewer = $('xs-viewer'); box = $('xs-quiz'); dlg = $('xs-
 /* on the first page: a row of small doors under the two big ones */
 A.chips = []; A.chips.push({ k: 'quiz', t: function () { return L('Mixed quiz: ten questions', 'Kuiz campur: sepuluh soalan'); }, n: function () { return store._mix != null ? L('best ', 'terbaik ') + store._mix + ' / 10' : ''; }, go: function () { A.mixed(); } });
 A.row = function (grid) { var old = grid.querySelector('.xs-chips'); if (old) old.remove(); var r = el('nav', 'xs-chips'); A.chips.forEach(function (o) { var b = el('button', 'xs-cb'); b.type = 'button'; b.innerHTML = A.icon(o.k); b.appendChild(el('b', null, o.t())); var n = o.n ? o.n() : ''; if (n) b.appendChild(el('i', null, n)); b.onclick = o.go; r.appendChild(b); }); var list = grid.querySelector('.xs-list'); grid.insertBefore(r, list || null); };
+window.addEventListener('hashchange', function () { if (location.hash.replace('#', '') === '') { var g = $('xs-grid'); if (g && g.querySelector('.xs-list')) A.row(g); } });
 })();

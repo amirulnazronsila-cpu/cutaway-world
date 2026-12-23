@@ -1,2 +1,2 @@
 /* The version of the app and what is new in it (plain JSON between the braces: tools read it, too) */
-window.XS.VER = {"n": "3.3", "d": "2026-12-23", "ms": ["Kuiz: 105 soalan tentang 21 lukisan", "Senarai perkataan: ketik perkataan bergaris titik", "Siang dan malam, peta dunia dan garis masa"], "en": ["Quiz: 105 questions about the 21 pictures", "Word list: tap a word with a dotted line", "Day and night, world map and timeline"]};
+window.XS.VER = {"n": "3.4", "d": "2026-12-23", "ms": ["Ikut satu cerita: sehari bersama seorang dalam setiap lukisan", "Kuiz dan senarai perkataan", "Siang dan malam, peta dunia dan garis masa"], "en": ["Follow a story: a day with one person in every picture", "Quiz and word list", "Day and night, world map and timeline"]};

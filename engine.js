@@ -3420,7 +3420,7 @@ function blitLevel(g, C, L, vx0, vy0, vx1, vy1, budgetEnd, fbs) {
 }
 function drawCrowd(g, C, t) {
   if (!C.n) return;
-  if (C.hidden && !g.measuring && C.hidden(t, C.S)) return;   /* r3: o.hidden(t, S) -> bool toggles the whole crowd */
+  if (XS.rt && XS.rt.quiet && !g.measuring) return; if (C.hidden && !g.measuring && C.hidden(t, C.S)) return;   /* r3: o.hidden(t, S) -> bool toggles the whole crowd */
   var px = g.px, hpx = 1.75 * px, v = g.view, c = g.ctx;
   if (g.measuring) { c.rect(C.x0, C.y0, C.x1 - C.x0, C.y1 - C.y0); return; }
   var vx0 = g._xf ? C.x0 : v.x0, vx1 = g._xf ? C.x1 : v.x1, vy0 = g._xf ? C.y0 : v.y0, vy1 = g._xf ? C.y1 : v.y1;
@@ -3516,7 +3516,7 @@ Job.prototype.run = function (budget) {
     var pen = gs.ctx, sc0 = px * c.scale;
     while (this.i < len) {
       var it = items[this.i++];
-      if (px < it.minPx || px >= it.maxPx) continue;
+      if (it.hidden || px < it.minPx || px >= it.maxPx) continue;
       if (it.cull && (it.x1 < vx0 || it.x0 > vx1 || it.y1 < vy0 || it.y0 > vy1)) continue;
       pen.setMode(2); pen.reset(sc0); pen.save(); gs.px = px; gs._xf = 0; gs._flip = 1; gs._st.length = 0; gs._a0 = 1;
       var pf = rt._prof, pt0 = pf ? performance.now() : 0;
@@ -3716,7 +3716,8 @@ function drawBand(S, band, t, dt) {
     it = items[i];
     if (px < it.minPx || px >= it.maxPx) continue;
     if (it.kind === 1) {
-      var p = it.ref; if (!(SPR.active && p._ef === SPR.fc ? p._ev : S._evalPerson(p))) continue;
+      var p = it.ref; if (rt.quiet) continue; if (rt.room && Math.abs(p.wx - rt.room[0]) < .42 && Math.abs(p.wy - rt.room[1]) < .9) continue; /* s4: a story needs an empty place, or an empty house (play/story.js) */
+      if (!(SPR.active && p._ef === SPR.fc ? p._ev : S._evalPerson(p))) continue;
       var Hm = p.Hm; if (p.wx < vx0 - 1.5 || p.wx > vx1 + 1.5 || p.wy < vy0 - Hm - 1.2 || p.wy > vy1 + 1.2) continue;
       if (Hm * px < 2.2) continue;
       var st = p.st, fr = st.frame; rt.stats.people++; if (pfd) pd0 = performance.now();
@@ -3782,7 +3783,7 @@ function drawOverlay(S) {
     if (rt.hover && rt.hover !== rt.openHotspot) tip(c, XS.tr(rt.hover.title), rt.hover.sx, rt.hover.sy - 16);
   }
   /* captions (labels: false, or top) lie over the names and the pins, so that they can be read */
-  for (i = 0; i < S.overlays.length; i++) if (!S.overlays[i].labels || (rt.labels && S.overlays[i].top)) drawOv(S, S.overlays[i], c, dpr, W, H);
+  if (!rt.hush) for (i = 0; i < S.overlays.length; i++) if (!S.overlays[i].labels || (rt.labels && S.overlays[i].top)) drawOv(S, S.overlays[i], c, dpr, W, H);
   if (rt.overHook) rt.overHook(c, W, H, S);
   var f = rt.follow || (rt.gaming ? null : rt.hoverPerson);
   if (f && !f.st.hidden) { var fx = (f.wx - cam.x) * px + W / 2, fy = H / 2 - (f.wy - cam.y) * px, hh = f.Hm * px; c.beginPath(); c.ellipse(fx, fy, Math.max(7, hh * 0.3), Math.max(2.5, hh * 0.08), 0, 0, TAU); c.strokeStyle = rt.follow === f ? '#b5432f' : 'rgba(58,42,32,0.7)'; c.lineWidth = 1.5; c.setLineDash(rt.follow === f ? [] : [3, 3]); c.stroke(); c.setLineDash([]);
@@ -3903,7 +3904,7 @@ function render(dt) {
   var c0 = c; if (dark) { XS.day.back(S, c, dt); c = rt.ctx = XS.day.begin(); }
   mark('grain'); if (!rt._backDone) blit(c, 0); mark('blit');
   g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'mid', S.t, dt); mark('mid');
-  blit(c, 1); mark('blit');
+  blit(c, 1); mark('blit'); if (rt.figHook) { g.begin(c, cam.px, ox, oy, dpr, S.t, dt); rt.figHook(g, S); }
   g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'fx', S.t, dt); mark('fx'); if (dark) { c = rt.ctx = c0; XS.day.end(S, c, dt); }
   if (XS.style.on && XS.style.sheet !== false) drawSheetEdge(S, c); mark('sheet');
   layoutHotspots(S); drawOverlay(S); mark('labels');
@@ -4283,7 +4284,7 @@ ui.init = function () {
   ui.fromIndex = function () { fromGallery = true; };
   buildGallery();
   /* language switch: BM / EN, in the index and in every scene; the choice is remembered in this browser */
-  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.words) XS.words.relang(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
+  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.words) XS.words.relang(); if (XS.story) XS.story.relang(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); XS.setLang(l === 'toggle' ? (XS.lang === 'ms' ? 'en' : 'ms') : l, rt.S && !viewer.hidden ? rt.S.id : null).then(langChanged); }); });
   function manOf(id) { return (XS.manifest || []).filter(function (x) { return x.id === id; })[0]; }
   function names(s) { var ti = T(s.def.title || s.id); $('xs-title').textContent = ti; $('xs-tb-subject').textContent = ti; $('xs-tb-sub').textContent = T(s.def.subtitle || 'SECTION A–A'); document.title = ti + ' · Cutaway World'; }
