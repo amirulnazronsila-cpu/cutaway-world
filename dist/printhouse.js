@@ -64,8 +64,8 @@ try { (function () {
     if ((a = H.act(S, 'startc')) >= 0) return 161 + a / 60;
     return 160 + H.mod(S.t / 60, 6); };
   /* dawn 0..1 (action A6) */
-  H.dawn = function (S) { var a = H.act(S, 'dawn'); return a < 0 ? 0 : sm(seg(a, 44, 78)) * (1 - sm(seg(a, 101, 110))); };
-  H.sun = function (S) { var a = H.act(S, 'dawn'); return a < 0 ? 0 : sm(seg(a, 75, 88)) * (1 - sm(seg(a, 100, 109))); };
+  H.dawn = function (S) { var a = H.act(S, 'dawn'); return a < 0 ? (S.tod ? Math.max(1 - S.tod.n, 0) : 0) : sm(seg(a, 44, 78)) * (1 - sm(seg(a, 101, 110))); };
+  H.sun = function (S) { var a = H.act(S, 'dawn'); return a < 0 ? (S.tod ? sm(seg(S.tod.h, 6.4, 8)) * (1 - sm(seg(S.tod.h, 16.6, 18.6))) : 0) : sm(seg(a, 75, 88)) * (1 - sm(seg(a, 100, 109))); };
   /* press i: speed 0..1, reel diameter, reel-change phase. A and B run with a 214 s reel cycle; C stands unless an action starts it */
   var PS = [{}, {}, {}], ROFF = [70, 140, 20];
   H.press = function (i, S) { var o = PS[i], t = S.t, c = H.mod(t + ROFF[i], 214), a, v = 1, d;

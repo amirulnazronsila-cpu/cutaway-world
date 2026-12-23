@@ -177,7 +177,7 @@ XS.registerScene({
       var r = 2 / 24, T, st = S.state; /* scoops a second */
       if ((T = G.act(S, 'tick')) >= 0) { /* one scoop, slowly: 24 s of story */ var n0 = st.hold; if (n0 < 0) n0 = st.hold = Math.floor(st.v) + 1; var want = T < 4 ? st.v + (n0 - st.v) * Math.min(1, dt * 1.6) : n0 + seg(T, 4, 18) * 0.86 + seg(T, 18, 40) * 0.139; r = (want - st.v) / Math.max(dt, 1e-3); st.v = want; st.sec += clamp(r, 0, 1) * 24 * dt; r = 0; }
       else { st.hold = -1; T = G.act(S, 'ice'); st.ice = T < 0 ? 0 : sm(3, 9, T) * (1 - sm(28, 35, T)); if (st.ice > 0.35) { var full = 1 - G.T.fill; r = st.ice > 0.8 ? 0 : r * 0.25; } if ((T = G.act(S, 'day')) >= 0) { var q = sm(0, 5, T) * (1 - sm(63, 69, T)), v = DAY / 60.5; st.sec += v * q * dt + 2 * (1 - q) * dt; r = (2 / 24) + q * 5; } else { if (st.sec > SEC0 + DAY * 1.02) st.sec -= DAY; st.sec += r * 24 * dt; } }
-      st.v += r * dt; var a = G.sunAlt(S); st.day = sm(-7, 5, a); st.dusk = sm(-16, -5, a) * (1 - sm(0, 14, a));
+      if (S.tod && G.act(S, 'day') < 0) st.sec = ((S.tod.h - 18 + 24) % 24) * 3600; st.v += r * dt; var a = G.sunAlt(S); st.day = sm(-7, 5, a); st.dusk = sm(-16, -5, a) * (1 - sm(0, 14, a));
       G.crk = st.crk = (st.crk || 0) + dt * (S.actionRunning('water') ? 3.6 : 2.0); G.T = G.tick(S);
       T = G.act(S, 'roof'); st.roof = T < 0 ? 0.62 : T < 14 ? 0.62 + 0.38 * sm(2, 12, T) : T < 40 ? 1 : 1 - 0.38 * sm(40, 47, T);
     });

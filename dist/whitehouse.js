@@ -50,7 +50,7 @@ try { (function () {
     if (S.actionRunning('dinner')) return 20.08 + S.actionTime('dinner') / 3600;
     if (S.actionRunning('arrive')) return 19 + S.actionTime('arrive') / 3600;
     if (S.actionRunning('day')) return XS.seq(S.actionTime('day'), [[0, 5.5], [10, 6.5], [25, 9], [55, 13], [70, 17], [90, 20], [110, 24], [120, 34.5]]) % 24;
-    return 10.5 + S.t / 3600;
+    return S.tod ? S.tod.h : 10.5 + S.t / 3600;
   };
   W.evening = function (S) { return S.actionRunning('dinner') && S.actionTime('dinner') > 3 && S.actionTime('dinner') < 107; };
   W.noTour = function (S) { return W.nightK(S) > 0.3 || S.actionRunning('xray'); };

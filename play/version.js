@@ -1,2 +1,2 @@
 /* The version of the app and what is new in it (plain JSON between the braces: tools read it, too) */
-window.XS.VER = {"n": "3.1", "d": "2026-12-23", "ms": ["Peta dunia: setiap lukisan di tempat sebenarnya", "Garis masa: dari 570 SM hingga hari ini", "Peta menunjukkan di mana sekarang malam"], "en": ["World map: every picture in its real place", "Timeline: from 570 BC until today", "The map shows where it is night right now"]};
+window.XS.VER = {"n": "3.2", "d": "2026-12-23", "ms": ["Siang dan malam: seret matahari dalam semua 21 lukisan", "Peta dunia dan garis masa", "Halaman melintang, tetapan, warna malam, jelajah automatik"], "en": ["Day and night: drag the sun in all 21 pictures", "World map and timeline", "Sideways page, settings, night colours, automatic tour"]};

@@ -3813,7 +3813,7 @@ function drawBackground(S, c, dt, ox, oy, bakeGrain) {
   var dpr = rt.dpr, W = rt.W, H = rt.H, DW = Math.round(W * dpr), DH = Math.round(H * dpr), lw = Math.ceil(DW / BGQ), lh = Math.ceil(DH / BGQ), i;
   var rest = !cam.moving && !rt._bgFresh; rt._bgFresh = false;
   /* r6: the kept canvas is opaque (a plain copy, no blending; the `copy` operator measured slower); when nothing is painted under the static layers it also holds the `back` layer, which then needs no blit of its own */
-  var sig = bakeGrain && rt._bakeBack !== false ? layerSig() : -1;
+  var sig = bakeGrain && rt._bakeBack !== false && !(XS.day && XS.day.active(S)) ? layerSig() : -1;
   if (rest && bgS.ok && bgS.S === S && bgS.x === cam.x && bgS.y === cam.y && bgS.px === cam.px && bgS.grain === bakeGrain && bgS.sig === sig && bgC.width === DW && bgC.height === DH && ++bgS.age < 10) { c.drawImage(bgC, 0, 0); rt._backDone = sig >= 0; rt._bgBaked = true; return bgS.grain; }
   if (!bgL) { bgL = document.createElement('canvas'); bgC = document.createElement('canvas'); }
   var T = c, pq = rt._profP, pq0 = pq ? performance.now() : 0; function bm(k) { if (!pq) return; flushC(T); if (bgL.width) flushC(bgL.getContext('2d')); var n = performance.now(); pq[k] = (pq[k] || 0) + n - pq0; pq0 = n; } bgS.ok = false;
@@ -3887,7 +3887,7 @@ function render(dt) {
   rt.stats.dyn = 0; rt.stats.people = 0; rt.stats.sprites = 0; hits.n = 0; sprPass(S, dt); if (rt._benchSpr) rt.stats.sprRaster += performance.now() - t0; /* benches: the sprite pass (figure drawing, mostly raster) is not booked as script time */
   var ox = W / 2 - cam.x * cam.px, oy = H / 2 + cam.y * cam.px;
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
-  var grainDone = false, bakeGrain = XS.style.grain > 0 && !rt._underN; /* r6: also baked when no `under` item was on screen in the last frame */
+  var dark = XS.day && XS.day.active(S), grainDone = false, bakeGrain = XS.style.grain > 0 && !rt._underN; /* r6: also baked when no `under` item was on screen in the last frame */
   var ph = rt._profP, pl = t0; function mark(k) { if (!ph) return; flushC(c); var n = performance.now(); ph[k] = (ph[k] || 0) + n - pl; pl = n; }
   if (ph) mark('sprites');
   rt._backDone = false; rt._bgBaked = false;
@@ -3899,10 +3899,12 @@ function render(dt) {
   mark('background'); g.begin(c, cam.px, ox, oy, dpr, S.t, dt); var dn0 = rt.stats.dyn + rt.stats.people; drawBand(S, 'under', S.t, dt); rt._underN = rt.stats.dyn + rt.stats.people - dn0; mark('under');
   /* style pass: one streaky granulation over the background wash and everything painted under the plate (sea, far ships): paper shows through */
   if (XS.style.on && XS.style.grain > 0 && !grainDone) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = XS.texPattern(c, 'grain', ox * dpr, oy * dpr); c.fillRect(0, 0, W * dpr, H * dpr); }
+  /* s3: night (play/daytime.js): the background is darkened first, the drawing goes on a sheet of its own, is darkened there and laid over it */
+  var c0 = c; if (dark) { XS.day.back(S, c, dt); c = rt.ctx = XS.day.begin(); }
   mark('grain'); if (!rt._backDone) blit(c, 0); mark('blit');
   g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'mid', S.t, dt); mark('mid');
   blit(c, 1); mark('blit');
-  g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'fx', S.t, dt); mark('fx');
+  g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'fx', S.t, dt); mark('fx'); if (dark) { c = rt.ctx = c0; XS.day.end(S, c, dt); }
   if (XS.style.on && XS.style.sheet !== false) drawSheetEdge(S, c); mark('sheet');
   layoutHotspots(S); drawOverlay(S); mark('labels');
   rt.frameMs = performance.now() - t0; rt._ema = (rt._ema || 0) * 0.9 + (rt.frameMs + (rt.stats.job || 0)) * 0.1;

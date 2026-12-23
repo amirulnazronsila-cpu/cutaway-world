@@ -674,7 +674,7 @@ XS.part('gardens', function (S) {
   /* ================= the state of the garden, worked out anew at every moment ================= */
   var last = '', prevBuild = false;
   S.onUpdate(function (t) { var st = S.state, T, w = S.t - KP.wipeT;
-    st.site = 0; st.hour = KP.hour; st.dust = 0; st.wipe = -1; st.year = ''; st.city = 1; st.grow = 1; st.auto = 1; st.fd0 = -1; st.dug = 0; st.when = -1; st.rub = 0; var dryT = 0;
+    st.site = 0; st.hour = S.tod ? S.tod.h : KP.hour; st.dust = 0; st.wipe = -1; st.year = ''; st.city = 1; st.grow = 1; st.auto = 1; st.fd0 = -1; st.dug = 0; st.when = -1; st.rub = 0; var dryT = 0;
     /* a gust of sand turns the page from one witness to the next */ if (w >= 0 && w < 2.6) { st.wipe = w; st.dust = sin(PI * clamp(w / 2.6, 0, 1)); if (w > 1.2 && KP.next != null) { KP.v = KP.next; KP.next = null; } } else if (KP.next != null) { KP.v = KP.next; KP.next = null; } st.v = KP.v;
     if ((T = act('build')) >= 0) { st.v = 0; if (T < 85) st.site = 1; st.pit = sm(11, 20, T); st.h = T < 21 ? -5.2 : -5.2 + 27 * clamp((T - 21) / 25, 0, 1); st.lp = T < 47 ? 0 : T < 66 ? (T - 47) / 3 : 6.6; st.grow = T < 66 ? 0 : clamp((T - 66) / 17, 0, 1); st.auto = T < 73 ? 0 : 1; if (T < 73) { st.tank = 0; st.fd = 0; } st.fd0 = T < 73 ? 0 : T < 85 ? clamp((T - 74) / 9, 0, 1) : -1; if (T >= 73 && T < 85) st.tank = 0.6; st.hour = 8.6; }
     if ((T = act('drop')) >= 0 && st.v > 1) st.v = 0;
