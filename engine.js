@@ -4278,11 +4278,12 @@ ui.init = function () {
   })();
   if (XS.onGallery) XS.onGallery(grid, man);
   if (XS.atlas) XS.atlas.doors(grid);
+  if (XS.quiz) XS.quiz.row(grid);
   }
   ui.fromIndex = function () { fromGallery = true; };
   buildGallery();
   /* language switch: BM / EN, in the index and in every scene; the choice is remembered in this browser */
-  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
+  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.words) XS.words.relang(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); XS.setLang(l === 'toggle' ? (XS.lang === 'ms' ? 'en' : 'ms') : l, rt.S && !viewer.hidden ? rt.S.id : null).then(langChanged); }); });
   function manOf(id) { return (XS.manifest || []).filter(function (x) { return x.id === id; })[0]; }
   function names(s) { var ti = T(s.def.title || s.id); $('xs-title').textContent = ti; $('xs-tb-subject').textContent = ti; $('xs-tb-sub').textContent = T(s.def.subtitle || 'SECTION A–A'); document.title = ti + ' · Cutaway World'; }
