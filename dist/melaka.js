@@ -435,7 +435,7 @@ XS.part('melaka', function (S) {
   P(S, 'mlk_ryukyu', 10.35, 2.0, 'stand', 1, 'Captain from Ryukyu', 'Brings swords, paper and gold leaf from the far north-east, and wants pepper and cloth.', { at: [9.7, gr] }); P(S, 'mlk_cina', 9.0, gr, 'talk', 1, 'Junk owner', 'His ship leaves for China when the south-west wind comes, in about three months.');
   /* street life */
   W(S, 'mlk_wanita', [[-1.2, gr], [16.3, gr]], 'Fruit seller', 'Carries bananas on her head to the bridge, where the buyers are.', { carry: 'basket', carryHow: 'head', stops: [{ i: 1, dur: 5, pose: 'talk' }] }); W(S, 'mlk_kuli', [[-18, gr], [16.8, gr]], 'Porter', 'The shortest way from the beach to the bridge is through everybody\'s yard.', { carry: 'bale' }); W(S, 'mlk_gujarat', [[-0.6, gr], [13, gr]], 'Merchant', 'On the way to complain about a price.'); W(S, 'mlk_cina', [[9.2, gr], [-0.2, gr]], 'Merchant', 'On the way back from complaining about a price.'); W(S, 'mlk_budak', [[2, gr], [16, gr]], 'Errand boy', 'Two messages, one mouth, no memory.', { speed: 2.7 });
-  S.mid({ name: 'goat', z: 45, minPx: 7, bbox: [8, 1.4, 12, 3] }, function (g, t) { var u = XS.pingpong(t, 40, 0.1), f = XS.loop(t, 40, 0.1) < 0.5 ? 1 : -1; K.dog(g, 8.6 + u * 1.2, gr, { facing: f, phase: t * 0.6, moving: true, color: '#c9b08a' }); });
+  S.mid({ name: 'goat', z: 45, minPx: 7, bbox: [8, 1.4, 12, 3] }, function (g, t) { var u = XS.pingpong(t, 40, 0.1), f = XS.loop(t, 40, 0.1) < 0.5 ? 1 : -1; K.dog(g, 8.6 + u * 1.2, gr, { facing: f, phase: t * 0.6, moving: true, goat: 1, color: '#c9b08a' }); });
 });
 
 /* MELAKA part: the river, the bridge with its shops, the market end, the mosque and the palace fence */
