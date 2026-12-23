@@ -1673,7 +1673,8 @@ K.flag = function (g, x, y, w, h, o) {
   if (o.pole) g.line(x, y, x, y - o.pole, { stroke: tri(o.poleColor, 'timberDark').base, lwWorld: Math.max(0.04, h * 0.05), minLw: 0.8 });
   if (h * g.px < 2) return;
   function wy(u) { return Math.sin(u * 5 - t * 5 + x) * amp * u; }
-  for (j = 0; j < cols.length; j++) { var y0 = y - h * j / cols.length, y1 = y - h * (j + 1) / cols.length; c.beginPath(); for (i = 0; i <= n; i++) { var u = i / n; c[i ? 'lineTo' : 'moveTo'](x + dir * w * u, y0 + wy(u)); } for (i = n; i >= 0; i--) { var u2 = i / n; c.lineTo(x + dir * w * u2, y1 + wy(u2)); } c.closePath(); g.paint(cols[j].base || cols[j]); }
+  if (o.vertical) { var m = cols.length; for (j = 0; j < m; j++) { c.beginPath(); for (i = 0; i <= 4; i++) { var v0 = (j + i / 4) / m; c[i ? 'lineTo' : 'moveTo'](x + dir * w * v0, y + wy(v0)); } for (i = 4; i >= 0; i--) { var v1 = (j + i / 4) / m; c.lineTo(x + dir * w * v1, y - h + wy(v1)); } c.closePath(); g.paint(cols[j].base || cols[j]); } }
+  else for (j = 0; j < cols.length; j++) { var y0 = y - h * j / cols.length, y1 = y - h * (j + 1) / cols.length; c.beginPath(); for (i = 0; i <= n; i++) { var u = i / n; c[i ? 'lineTo' : 'moveTo'](x + dir * w * u, y0 + wy(u)); } for (i = n; i >= 0; i--) { var u2 = i / n; c.lineTo(x + dir * w * u2, y1 + wy(u2)); } c.closePath(); g.paint(cols[j].base || cols[j]); }
   if (o.draw && h * g.px > 6) { g.push(); g.translate(x, y - h + wy(0.5)); if (dir < 0) g.scale(-1, 1); o.draw(g, w, h); g.pop(); }
   c.beginPath(); for (i = 0; i <= n; i++) { var u3 = i / n; c[i ? 'lineTo' : 'moveTo'](x + dir * w * u3, y + wy(u3)); } for (i = n; i >= 0; i--) { var u4 = i / n; c.lineTo(x + dir * w * u4, y - h + wy(u4)); } c.closePath(); g.paint(FINE);
 };
@@ -3996,7 +3997,7 @@ function updateCam(dt) {
   if (cam.moving || rt._camDirty) notifyCam();
 }
 /* action cameras may leave the bounds (r3): position is free, zoom stays within the scene's limits */
-function actionCam(o, cv, kx, ky, kp) { o.anchor = null; o[kx] = cv.x; o[ky] = cv.y; o[kp] = clamp(rt.W / cv.w, rt.minPx, rt.maxPx); }
+function actionCam(o, cv, kx, ky, kp) { o.anchor = null; o[kx] = cv.x; o[ky] = cv.y; o[kp] = clamp(cv.h ? Math.min(rt.W / cv.w, rt.H / cv.h) : rt.W / cv.w, rt.minPx, rt.maxPx); }
 rt.actionCam = actionCam;
 function notifyCam() { rt._camDirty = false; if (rt.ui.onCamera) rt.ui.onCamera(cam); }
 rt.setFollow = function (p) { rt.follow = p || null; if (rt.ui.onFollow) rt.ui.onFollow(rt.follow); if (p && cam.tpx < 26) { cam.tpx = Math.min(rt.maxPx, 42); cam.anchor = null; } };
@@ -4248,7 +4249,7 @@ ui.init = function () {
   function yearText(m) { return T(m.made) || (m.year == null ? '' : m.year < 0 ? (-m.year) + T(' BC') : m.year < 1000 ? T('AD ') + m.year : String(m.year)); }
   XS.applyStatic();
   function buildGallery() { grid.textContent = '';
-  var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+  var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five'];
   var cw = $('xs-count-word'), cn = $('xs-count'); if (cw) cw.textContent = T(WORDS[man.length] || String(man.length)); if (cn) cn.textContent = man.length;
   (function () {
     var sec = el('section', 'xs-list'), hd = el('header', 'xs-list-head');

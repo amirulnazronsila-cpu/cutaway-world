@@ -60,5 +60,8 @@ window.XS.FIND = {
     s: "Eighty-eight floors, and the best leaves are still at the bottom, in the park." },
   gardens: { p: [[97, "Damqaya"], [76, "Hibta"], [6, "Milki of Tyre"], [71, "Insabtu"], [88, "Buitu"], [64, "Zabdiya of Tyre"], [140, "Nabu-iddin"], [126, "Nuptaya"]],
     k: [[-79.5, 7, -1], [-55.6, 0.1, 1], [-42.9, 7, 1], [1.5, 0, -1]],
-    s: "A garden on a roof, and nobody has eaten it yet? I can stay until Thursday." }
+    s: "A garden on a roof, and nobody has eaten it yet? I can stay until Thursday." },
+  eiffel: { p: [[0, "Mathieu Garnier"], [18, "Olivier Marchand"], [22, "Lucia Mendes"], [54, "Rayan Lefort"], [61, "Paolo Rossi"], [76, "Nicolas Leroux"], [85, "Lea Leroux"], [88, "Juliette Moreau"]],
+    k: [[-147.8, -3.5, -1], [99.8, 0.2, 1], [-0.7, 63.37, 1], [105, -7.2, 1], [3.0, 195.93, -1]],
+    s: "It has four legs, like me. Mine can run." }
 };
