@@ -7,9 +7,13 @@ A picture book of animated cross-sections: famous buildings, ships and machines,
 - iPhone: buka dalam Safari, Kongsi, "Add to Home Screen".
 - Android: buka dalam Chrome, tekan "Pasang".
 
+**Cari dan dengar / Look and listen**
+- *Cari*: lapan orang atau binatang dan Sang Kancil bersembunyi dalam setiap lukisan. *Find*: eight people or animals and Sang Kancil, the mousedeer, hide in every picture.
+- Bunyi berubah mengikut tempat yang anda lihat. The sound follows where you are looking. Every sound is computed in the browser; there are no recordings.
+
 After the first visit it works with no internet. There is no login and nothing about the visitor is collected.
 
-**Files.** It is a plain website: `index.html`, `engine.js` (the drawing engine), `dist/` (one file for each scene), `i18n/` (Malay text), `sw.js` (keeps everything on the phone). No build step and no server are needed; any static web host will do.
+**Files.** It is a plain website: `index.html`, `engine.js` (the drawing engine), `dist/` (one file for each scene), `play/` (the search game and the sound), `i18n/` (Malay text), `sw.js` (keeps everything on the phone). No build step and no server are needed; any static web host will do.
 
 **Credits**
 - Fifteen of the scenes, and the drawing engine, come from *Living Cutaways*, a Claude artifact. Melaka, Kaifeng, Patan, KLCC, Babylon, the Malay edition and the installable app were added in 2026.
