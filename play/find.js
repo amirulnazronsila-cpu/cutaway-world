@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  ledang: { p: [[16, "Zainal Pengail"], [23, "Melor"], [29, "Ahad bin Kasim"], [39, "Bunga Pasai"], [49, "Puspa Bongsu"], [54, "Teratai Sulung"], [59, "Bunga binti Kasim"], [61, "Kulup"]],
+    k: [[-42.6, 13.2, 1], [15.4, 36.8, -1], [20.6, 70.7, 1], [103.2, 3.1, -1], [-6.0, 47.0, 1]],
+    s: "I had a word with the princess. She asked me what I would bring her. I said: nothing at all. She said that was the best offer so far." },
   baths: { p: [[252, "Fuligo"], [22, "Hermes"], [112, "Decimus Rufus"], [193, "Ligurinus"], [139, "Gaius Veturius"], [401, "Gaius Crispus"], [273, "Tiberius Flavius"], [298, "Julia Crispus"]],
     k: [[2.8, 3.9, 1], [91.3, 0.5, 1], [17.2, 0.1, -1]],
     s: "Hot room, warm room, cold room. Where I live there is only one temperature, and it is free." },

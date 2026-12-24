@@ -134,6 +134,9 @@ H.train = function (o, t) { [0, 0.16, 0.62, 0.78].forEach(function (d) { nz(o, t
 /* small signals of the app itself: five tones of the slendro-like scale, on metal bars */
 function bar(o, t, f, v, d) { parts(o, t, f, [1, 2.76, 5.4], [v, v * 0.32, v * 0.12], [d || 1.1, (d || 1.1) * 0.45, (d || 1.1) * 0.2]); }
 var PEN = [0, 2.4, 4.8, 7.2, 9.6, 12, 14.4, 16.8]; function pen(i) { return 392 * Math.pow(2, PEN[i] / 12); }
+/* a bamboo in the wind: breath, a soft tone and its fifth above; k.n = step of a five-note scale or k.f = pitch */
+H.buluh = function (o, t, k) { var f = k && k.f ? k.f : 196 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][clamp(k && k.n != null ? k.n : 2, 0, 7)] / 12); held(o, t, f * 0.985, 1.15, 0.26, { f2: f, type: 'sine', a: 0.09, z: 0.55, vib: 5.2, vd: 0.006 }); held(o, t + 0.02, f * 3, 0.8, 0.028, { type: 'sine', a: 0.12, z: 0.4 }); nz(o, t, 1.1, 0.13, 'bandpass', Math.min(6000, f * 2), 3.2, { a: 0.1 }); };
+H.giggle = function (o, t) { for (var i = 0; i < 7; i++) { var f = r(620, 760) * (1 + 0.05 * (i % 3)); held(o, t + i * 0.12, f, 0.05, 0.14, { type: 'triangle', f2: f * 1.22, a: 0.012, z: 0.05 }); } };
 H.found = function (o, t) { [0, 2, 3, 5].forEach(function (k, i) { bar(o, t + i * 0.085, pen(k), 0.26, 1.2); }); };
 H.kancil = function (o, t) { [3, 4, 5, 3, 5, 6, 7].forEach(function (k, i) { bar(o, t + i * 0.12, pen(k), 0.22, 0.9); }); [0, 0.24, 0.36, 0.6, 0.84].forEach(function (d) { H.kompang(o, t + d); }); };
 H.done = function (o, t) { [0, 2, 3, 5, 3, 5, 7].forEach(function (k, i) { bar(o, t + i * 0.15, pen(k), 0.26, 1.6); }); H.gong(o, t + 1.05); H.applause(o, t + 1.1, { d: 3 }); };
@@ -202,7 +205,7 @@ function send(node, wet) { node.connect(duck); if (wet > 0) node.connect(gain(we
 function chain(pan) { var g = gain(0), p = X.createStereoPanner ? X.createStereoPanner() : null; if (p) { p.pan.value = pan || 0; g.connect(p); } return { g: g, p: p, out: p || g }; }
 /* one sound at a level v (0…1), with the ear at pan -1…1 */
 function hit(k, v, pan, o, at) { if (!on || !X || !H[k] || v < 0.012) return; var c = chain(pan), t = at || X.currentTime + 0.01; c.g.gain.value = clamp(v, 0, 1.4) * (LV[k] || 1); send(c.out, (sc && sc.rev || 0.15) * (o && o.wet != null ? o.wet : 1)); try { H[k](c.g, t, o); } catch (e) { if (window.console) console.warn('sound', k, e); } setTimeout(function () { try { c.out.disconnect(); c.g.disconnect(); } catch (e) {} }, 11000); }
-Z.play = function (k, o) { if (!on || !X) return; if (o && o.x != null) { var q = place(o.x, o.y, o.r || 20); hit(k, q[0] * (o.v || 0.8), q[1], o); } else hit(k, (o && o.v) || 0.6, 0, { wet: 0.4 }); };
+Z.play = function (k, o) { if (!on || !X) return; if (o && o.x != null) { var q = place(o.x, o.y, o.r || 20); hit(k, q[0] * (o.v || 0.8), q[1], o); } else { var o2 = { wet: 0.4 }, n; for (n in o) o2[n] = o[n]; hit(k, (o && o.v) || 0.6, 0, o2); } };
 var thr = {}; Z.often = function (k, gap, o) { var t = X ? X.currentTime : 0; if (!on || t - (thr[k] || -9) < gap) return; thr[k] = t; Z.play(k, o); };
 /* how loud a place is from here, and on which side: full when it is near the middle of a close view, soft in the overview */
 function place(x, y, R) { var c = rt.cam, hw = rt.W / 2 / c.px, dx = x - c.x, dy = y - c.y, d = Math.max(0, Math.hypot(dx, dy) - hw * 0.35), a = 1 / (1 + Math.pow(d / (R * 0.8 + hw * 0.25), 2)), z = clamp(Math.pow(R * 2.6 / (2 * hw), 0.85), 0, 1); return [a * z, clamp(dx / (hw * 1.1), -0.85, 0.85)]; }

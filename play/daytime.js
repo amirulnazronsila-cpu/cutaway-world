@@ -12,7 +12,7 @@ function L(en, ms) { return XS.lang === 'en' ? en : ms; }
 function hash(a, b) { var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
 /* the hour that each picture shows by itself */
-var OWN = Y.own = { baths: 14.5, colosseum: 10, tower: 11, victory: 9.5, whitehouse: 10.5, parliament: 14.5, towerbridge: 11, cathedral: 15, globe: 16, underground: 12, brooklyn: 10, rocket: 12, greatbritain: 11.5, printhouse: 2.67, castle: 9, melaka: 16, kaifeng: 20.5, ranikivav: 12, eiffel: 16, gardens: 8.6, klcc: 17 };
+var OWN = Y.own = { baths: 14.5, colosseum: 10, tower: 11, victory: 9.5, whitehouse: 10.5, parliament: 14.5, towerbridge: 11, cathedral: 15, globe: 16, underground: 12, brooklyn: 10, rocket: 12, greatbritain: 11.5, printhouse: 2.67, castle: 9, melaka: 16, ledang: 9.5, kaifeng: 20.5, ranikivav: 12, eiffel: 16, gardens: 8.6, klcc: 17 };
 Y.night = function (h) { return h < 12 ? 1 - sm(4.9, 6.9, h) : sm(18.3, 20, h); };
 Y.dusk = function (h) { return h < 12 ? sm(4.6, 5.9, h) * (1 - sm(6.1, 7.6, h)) : sm(17, 18.8, h) * (1 - sm(19, 20.2, h)); };
 
@@ -27,6 +27,7 @@ var N = Y.scenes = {
   rocket: { open: true, hz: .8, st: 2.9, cell: 1.6, r: 1.9, lights: function (add) { [[-3.9, 1.7], [-2.6, 1.8], [-1.2, 1.7], [4.4, 1.3], [5.9, 1.4], [7.6, 1.2], [12.4, 1.2]].forEach(function (q) { add(q[0], q[1], 1.7, .5); }); }, plates: [[3.8, 3.4, 13.3, 5.3], [-5, -5.9, 14, -1.45], [-4.3, -1.4, -3, 0]], notes: [[-4.35, 3.75, -.95, 5.25]] },
   greatbritain: { hz: 0, st: 4, cell: 6.5, r: 5.4, plates: [[-9.6, -21.6, 11, -7], [-9.6, -37, 11, -23], [12.6, -16, 35, -7.2], [12.6, -37, 35, -17], [36.2, -37, 65.8, -8], [67, -23.4, 91.4, -7.2], [67, -37, 91.4, -24.6], [92.6, -21.6, 112.4, -7.2], [92.6, -37, 112.4, -23.2]], notes: [[-10.5, 32.6, 34.5, 38.4]] },
   melaka: { open: true, hz: 1, st: 13, cell: 6, r: 5.4, plates: [[-84, -65, 112, -13.2], [2.4, 19.4, 39.8, 34.4]] },
+  ledang: { open: true, hz: 6, st: 40, cell: 7, r: 5.6, plates: [[-150, -84, 132, -14.6]], lights: function (add) { [[28.4, 64], [36, 64], [32, 62.5], [45.6, 63.5], [21, 63], [18, 54], [27, 53.4], [39.7, 55], [54.6, 54], [50.6, 62], [51, 67.5]].forEach(function (q) { add(q[0], q[1], 6.4, .8); }); [24, 28.3, 32.2, 36, 44, 48, 52].forEach(function (x) { add(x, 72.4, 4.6, .5); }); add(-61, 3, 7, .8); add(-16.1, 34, 7, .8); add(-100, 18, 8, .6); add(-92, 16, 6, .6); } },
   castle: { own: function (S) { return S.state.cw && S.state.cw.nk > .03; }, open: true, hz: 22, st: 50, cell: 8, r: 6.4, plates: [[4, -42.5, 240, 12.4], [-78, -80, 240, -42], [-78, -42, 4, -21.5]] },
   tower: { own: function (S) { return S.state.dusk > .03; }, open: true, hz: 8, st: 22, cell: 10, r: 8, plates: [[-90, -80, 330, -18.5]] },
   towerbridge: { own: function (S) { return S.state.night > .03; }, hz: 4, st: 30, cell: 10, r: 8, lights: function (add) { var i; for (i = -9; i <= 9; i++) add(i * 14, 12.5, 7, .55); for (i = 0; i < 9; i++) { add(152 + i * 14, 6, 7, .5); add(-152 - i * 14, 6, 7, .5); } [-42, 42].forEach(function (x) { [5, 16, 28, 40, 54].forEach(function (y) { add(x, y, 8, .7); }); }); for (i = -2; i <= 2; i++) add(i * 14, 47, 7, .55); } },
@@ -90,6 +91,7 @@ Y.end = function (S, c, dt) { frameC = null; var n = N[S.id], d = S.tod.k, a = d
 /* ================= the bar ================= */
 var on = false, run = false, hour = null, drag = false, tick = 0;
 function own() { return rt.S ? OWN[rt.S.id] : 12; }
+/* the light of an hour, for a show that runs through a night by itself; Y.rest() gives the visitor's own hour back */ Y.light = function (h) { h = ((h % 24) + 24) % 24; return { h: h, n: Y.night(h), u: Y.dusk(h), k: key(h) }; }; Y.rest = function (S) { S.tod = hour == null ? null : Y.light(hour); };
 Y.set = function (h) { var S = rt.S; if (!S) return; if (h == null) { hour = null; S.tod = null; } else { h = ((h % 24) + 24) % 24; hour = h; S.tod = { h: h, n: Y.night(h), u: Y.dusk(h), k: key(h) }; } if (rt.speed === 0 || rt.hold) S.step(1e-5); if (N[S.id]) S.redrawBackground(); if (rt.saver) rt.idle = false; paint(); if (Y.onset) Y.onset(S.tod); };
 Y.get = function () { return hour == null ? own() : hour; };
 Y.clock = function (h) { var m = round(h * 12) * 5, H = floor(m / 60) % 24, M = m % 60, h12 = H % 12 || 12, t = h12 + (M || XS.lang !== 'en' ? ':' + ('0' + M).slice(-2) : ''); if (XS.lang === 'en') return t + (H < 12 ? ' am' : ' pm'); return t + (H === 0 ? ' tengah malam' : H < 12 ? ' pagi' : H < 14 ? ' tengah hari' : H < 19 ? ' petang' : ' malam'); };

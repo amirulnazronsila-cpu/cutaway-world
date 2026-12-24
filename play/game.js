@@ -49,7 +49,7 @@ function next() { var i = G.L.indexOf(G.cur), n = G.L.length, k; for (k = 1; k <
 
 function start(opt) { var S = rt.S; if (!S || !D[S.id]) return; opt = opt || {};
   if (rt.tourIdx >= 0) rt.tourStop(); rt.setFollow(null); rt.openSpot(null); var ac = $('xs-actions'); if (ac && !ac.hidden) $('xs-actions-close').click();
-  if (!opt.keep) { if (S.keep) { if (S.keep.v) S.keep.v = 0; S.keep.next = null; if (S.keep.hour) S.keep.hour = 8.6; } S.reset(); S.step(1 / 60); S.staticVersion++; S.redrawBackground(); }
+  if (!opt.keep) { if (S.keep) { if (S.keep.v) S.keep.v = 0; S.keep.next = null; if (S.keep.hour) S.keep.hour = 8.6; } if (S.tidy) S.tidy(); S.reset(); S.step(1 / 60); S.staticVersion++; S.redrawBackground(); }
   $('xs-sp-1').click(); G.labels = rt.labels; if (rt.labels) $('xs-btn-labels').click();
   G.S = S; G.on = rt.gaming = true; G.L = build(S); if (!G.L.length) { G.on = rt.gaming = false; return; } G.bits = []; G.rings = []; G.msg = ''; viewer.classList.add('xs-gaming'); box.hidden = false; setTimeout(function () { if (G.on) rt.padB = XS.box(box).height + 16; }, 60); box.scrollTop = 0; $('xs-btn-find').setAttribute('aria-pressed', 'true'); $('xs-btn-find').classList.remove('xs-new'); store._seen = 1; save();
   G.cur = opt.cur || null; if (opt.kan) { G.cur = G.L[G.L.length - 1]; found(G.cur); return; } G.phase = 'look'; if (!left()) { G.phase = 'done'; } else G.cur = next(); G.hint = 0; paint(); snd('page'); }
