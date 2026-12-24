@@ -128,7 +128,7 @@ var UI = {
   "Eighty-eight floors, and the best leaves are still at the bottom, in the park.": "Lapan puluh lapan tingkat, dan daun yang paling sedap masih di bawah, di taman.",
   "It has four legs, like me. Mine can run.": "Ia berkaki empat, macam aku. Kaki aku boleh berlari.",
   "A garden on a roof, and nobody has eaten it yet? I can stay until Thursday.": "Taman di atas bumbung, dan belum ada yang memakannya? Aku boleh tinggal sampai hari Khamis.",
-  "Grown from Living Cutaways, a Claude artifact: fifteen of these scenes come from there. Melaka, Kaifeng, Patan, KLCC, Babylon, the Eiffel Tower and the Bahasa Melayu edition were added in 2026.": "Dikembangkan daripada Living Cutaways, sebuah artifak Claude: lima belas lukisan di sini berasal dari situ. Melaka, Kaifeng, Patan, KLCC, Babylon, Menara Eiffel dan edisi Bahasa Melayu ditambah pada 2026.",
+  "Grown from Living Cutaways, a Claude artifact: fifteen of these scenes come from there. All the others, and the Bahasa Melayu edition, were added in 2026.": "Dikembangkan daripada Living Cutaways, sebuah artifak Claude: lima belas lukisan di sini berasal dari situ. Semua yang lain, dan edisi Bahasa Melayu, ditambah pada 2026.",
   "Keep it on your phone": "Simpan di telefon anda",
   "Put Cutaway World on your Home Screen and it opens like an app, even with no internet.": "Letakkan Cutaway World di Skrin Utama dan ia dibuka seperti aplikasi, walaupun tanpa internet.",
   "Install": "Pasang",
