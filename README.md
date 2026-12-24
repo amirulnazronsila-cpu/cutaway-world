@@ -16,7 +16,7 @@ After the first visit it works with no internet. There is no login and nothing a
 **Files.** It is a plain website: `index.html`, `engine.js` (the drawing engine), `dist/` (one file for each scene), `play/` (search game, sound, map, timeline, day and night, quiz, words, stories), `i18n/` (Malay text), `sw.js` (keeps everything on the phone). No build step and no server are needed; any static web host will do.
 
 **Credits**
-- Fifteen of the scenes, and the drawing engine, come from *Living Cutaways*, a Claude artifact. Melaka, Kaifeng, Patan, KLCC, Babylon, the Eiffel Tower, Gunung Ledang, the Malay edition and the installable app were added in 2026.
+- Fifteen of the scenes, and the drawing engine, come from *Living Cutaways*, a Claude artifact. Melaka, Kaifeng, Patan, KLCC, Babylon, the Eiffel Tower, Gunung Ledang, Himeji Castle, the Malay edition and the installable app were added in 2026.
 - Star and constellation data in the Kaifeng scene: d3-celestial by Olaf Frohn, BSD licence (`licences/`).
 - World map: Natural Earth, public domain.
 - Fonts: IM Fell English, IM Fell English SC, Patrick Hand and IBM Plex Mono, SIL Open Font License (`fonts/OFL.txt`).

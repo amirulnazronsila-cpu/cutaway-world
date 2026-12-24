@@ -32,6 +32,7 @@ var P = {
   printhouse: [-0.1080, 51.5143, 'Europe/London', 'Fleet Street, London', 'Fleet Street, London', 1892.76, 1884, 1884],
   castle: [-4.11, 52.86, 'Europe/London', 'The coast of Wales', 'Pantai Wales', 1300.53, 1285, 1300, 'An invented castle, so the pin is a guess: here it stands on the coast of Wales.', 'Istana kota rekaan, jadi pin ini satu agakan: di sini ia berdiri di pantai Wales.'],
   melaka: [102.249, 2.192, 'Asia/Kuala_Lumpur', 'Melaka, Malaysia', 'Melaka, Malaysia', 1500.2, 1400, 1511],
+  himeji: [134.6939, 34.8394, 'Asia/Tokyo', 'Himeji, Japan', 'Himeji, Jepun', 1618.3, 1333, 2015, 'Pull the pin and see seven hundred years.', 'Tarik pin dan lihat tujuh ratus tahun.'],
   ledang: [102.6083, 2.3733, 'Asia/Kuala_Lumpur', 'Johor, Malaysia', 'Johor, Malaysia', 1500.6, 1500, 1500, 'The mountain is real and can be climbed. The princess is a legend.', 'Gunungnya benar dan boleh didaki. Puterinya ialah lagenda.'],
   kaifeng: [114.307, 34.797, 'Asia/Shanghai', 'Kaifeng, China', 'Kaifeng, China', 1093.12, 1086, 1092],
   ranikivav: [72.1017, 23.8589, 'Asia/Kolkata', 'Patan, Gujarat, India', 'Patan, Gujarat, India', 1083.46, 1063, 1083],

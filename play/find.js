@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  himeji: { p: [[39, "Jiro"], [58, "Taro"], [65, "Isuke"], [21, "Okuni"], [36, "Mosuke"], [49, "Gonbei"], [73, "Goro"], [33, "Shinzo"]],
+    k: [[-134.4, 15.3, 1], [-47.4, 23.0, -1], [10.4, 46.2, -1], [71.6, 3.0, -1], [-107.8, 15.0, 1]],
+    s: "I walked in here at five this morning, through all the gates. Nobody stopped me. I simply looked like somebody who knows the way." },
   ledang: { p: [[16, "Zainal Pengail"], [23, "Melor"], [29, "Ahad bin Kasim"], [39, "Bunga Pasai"], [49, "Puspa Bongsu"], [54, "Teratai Sulung"], [59, "Bunga binti Kasim"], [61, "Kulup"]],
     k: [[-42.6, 13.2, 1], [15.4, 36.8, -1], [20.6, 70.7, 1], [103.2, 3.1, -1], [-6.0, 47.0, 1]],
     s: "I had a word with the princess. She asked me what I would bring her. I said: nothing at all. She said that was the best offer so far." },
