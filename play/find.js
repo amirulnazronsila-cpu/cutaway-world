@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  pyramid: { p: [[13, "Baufre"], [36, "Nebi"], [40, "Rahotep"], [23, "Tjenti"], [55, "Iymery"], [69, "Tepes"], [82, "Merer"], [76, "Peseshet"]],
+    k: [[4.95, -30.72, 1], [-14.6, 99.7, -1], [180.4, -14.0, 1], [249.2, -10.1, -1], [-128.2, 0, 1]],
+    s: "Two million three hundred thousand stones, so that one man can lie down in peace. I only need some grass. But I did count them. Almost." },
   himeji: { p: [[39, "Jiro"], [58, "Taro"], [65, "Isuke"], [21, "Okuni"], [36, "Mosuke"], [49, "Gonbei"], [73, "Goro"], [33, "Shinzo"]],
     k: [[-134.4, 15.3, 1], [-47.4, 23.0, -1], [10.4, 46.2, -1], [71.6, 3.0, -1], [-107.8, 15.0, 1]],
     s: "I walked in here at five this morning, through all the gates. Nobody stopped me. I simply looked like somebody who knows the way." },
