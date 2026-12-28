@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  pisa: { p: [[12, "Nicola"], [9, "Lorenzo"], [23, "Puteri"], [33, "Renzo"], [38, "Tommaso"], [40, "Paola"], [46, "Pietro"], [51, "Matteo"]],
+    k: [[-63.9, 12.4, 1], [19.7, 11.0, 1], [86.4, 0.2, -1], [-30.4, -8.3, 1], [-44, 9.6, 1]],
+    s: "Everybody was holding up the tower, so I looked at it from the other side. From there, it holds up the people. For eight hundred years somebody has come every day just to see if it is still standing. I should like to be such a mistake." },
   iss: { p: [[19, "Haruka"], [43, "Rustam"], [62, "Walter"], [98, "Bolat"], [117, "Irina Klein"], [147, "Raj"], [157, "Lim Kok Wai"], [175, "Aizhan"]],
     k: [[-1.52, 6.6, 1], [-10.4, 7.72, -1], [7.7, -14.08, -1], [-56.7, -110.5, 1], [71.6, -109, -1]],
     s: "I have been round the world sixteen times today, and I didn't walk a single step. Up there grass grows in a box. I looked at it for a long time. Then I remembered that I am only a mouse-deer, and that somebody would count the leaves." },

@@ -32,6 +32,7 @@ var P = {
   printhouse: [-0.1080, 51.5143, 'Europe/London', 'Fleet Street, London', 'Fleet Street, London', 1892.76, 1884, 1884],
   castle: [-4.11, 52.86, 'Europe/London', 'The coast of Wales', 'Pantai Wales', 1300.53, 1285, 1300, 'An invented castle, so the pin is a guess: here it stands on the coast of Wales.', 'Istana kota rekaan, jadi pin ini satu agakan: di sini ia berdiri di pantai Wales.'],
   melaka: [102.249, 2.192, 'Asia/Kuala_Lumpur', 'Melaka, Malaysia', 'Melaka, Malaysia', 1500.2, 1400, 1511],
+  pisa: [10.3966, 43.7230, 'Europe/Rome', 'Pisa, Italy', 'Pisa, Itali', 2026.5, 1173, 1370, 'Pull the pin through 853 years: it grows, stops, leans to the wrong side first, and is saved at the last moment.', 'Tarik pin merentas 853 tahun: ia membesar, terhenti, mula-mula condong ke arah yang salah, dan diselamatkan pada saat akhir.'],
   iss: [77, -26, 'UTC', 'Above the Indian Ocean, 400 km up', 'Di atas Lautan Hindi, setinggi 400 km', 2026.95, 1998, 2031, 'It is somewhere else every minute. The pin only shows one of its places.', 'Setiap minit ia berada di tempat lain. Pin ini menunjukkan satu daripadanya sahaja.'],
   greatwall: [116.5600, 40.4400, 'Asia/Shanghai', 'The Great Wall, China', 'Tembok Besar, China', 1571, 1569, 1583, 'Pull the pin through 2,300 years of walls, and light the smoke on the summit.', 'Tarik pin merentas 2,300 tahun tembok, dan nyalakan asap di puncak.'],
   olympus: [22.3586, 40.0856, 'Europe/Athens', 'Mount Olympus, Greece', 'Gunung Olympus, Greece', -749, -799, -699, 'Pull the handle between the house of the gods and the real mountain.', 'Tarik pemegang antara rumah para dewa dan gunung sebenar.'],
@@ -235,6 +236,7 @@ var ROWS = [
 ];
 /* year, rank (small numbers get a label first), name en, name ms, text en, text ms */
 var EVENTS = [
+  [1202, 1, 'Ten little signs', 'Sepuluh tanda kecil', '1202. Leonardo of Pisa, called Fibonacci, shows Europe how to count with the numbers from India and the Arab world.', '1202. Leonardo dari Pisa, yang dipanggil Fibonacci, menunjukkan kepada Eropah cara mengira dengan nombor dari India dan dunia Arab.'],
   [1998.89, 5, 'The first piece of the Space Station', 'Kepingan pertama Stesen Angkasa', '20 November 1998. A rocket puts Zarya into orbit. Two years later the first three people move in.', '20 November 1998. Sebuah roket membawa Zarya ke orbit. Dua tahun kemudian, tiga orang pertama berpindah masuk.'],
   [-213, 3, 'One long wall', 'Satu tembok panjang', '214 BC. The First Emperor of China has the old walls in the north joined together.', '214 SM. Maharaja Pertama China menyuruh tembok-tembok lama di utara disambungkan.'],
   [1571.3, 4, 'Peace at the wall', 'Damai di tembok', '1571. The Emperor of China and Altan Khan of the Mongols make peace. At the gates of the Great Wall markets are opened.', '1571. Maharaja China dan Altan Khan orang Mongol berdamai. Di gerbang Tembok Besar, pasar dibuka.'],
