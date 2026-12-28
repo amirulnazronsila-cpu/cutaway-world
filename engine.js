@@ -4257,7 +4257,7 @@ ui.init = function () {
   function yearText(m) { return T(m.made) || (m.year == null ? '' : m.year < 0 ? (-m.year) + T(' BC') : m.year < 1000 ? T('AD ') + m.year : String(m.year)); }
   XS.applyStatic();
   function buildGallery() { grid.textContent = '';
-  var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five'];
+  var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'];
   var cw = $('xs-count-word'), cn = $('xs-count'); if (cw) cw.textContent = T(WORDS[man.length] || String(man.length)); if (cn) cn.textContent = man.length;
   (function () {
     var sec = el('section', 'xs-list'), hd = el('header', 'xs-list-head');

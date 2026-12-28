@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  greatwall: { p: [[1, "Bolad"], [33, "Lin Bao"], [41, "Gao Tie"], [54, "Jin Tie"], [68, "Cao Fu"], [78, "Wang Fu"], [108, "Sun De"], [120, "Liu Yong"]],
+    k: [[-195.4, 5.4, 1], [-1.6, 0.05, 1], [83.2, -5.35, -1], [181.0, 94.62, -1], [262.6, 31.3, 1]],
+    s: "I walked along the whole wall, on the top, where nobody looks down. At the gate they asked me: who, where from, what is in the sack? I said: nobody, from nowhere, nothing. They wrote it all down." },
   olympus: { p: [[13, "Eros"], [20, "Glaukos"], [47, "Pan"], [70, "Hypnos"], [86, "Menoitios"], [128, "Barba Vasilis"], [137, "Tan Wei"], [144, "Lefteris"]],
     k: [[3.1, 60, -1], [-72.4, 110.7, 1], [21.0, -56, -1], [54, -104, -1], [132.2, 4.7, 1]],
     s: "I was up with the gods and down with the dead, and both times somebody offered me a snack. I said no, thank you. One seed, and you have to stay for half the year." },
