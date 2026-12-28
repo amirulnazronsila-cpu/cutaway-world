@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  iss: { p: [[19, "Haruka"], [43, "Rustam"], [62, "Walter"], [98, "Bolat"], [117, "Irina Klein"], [147, "Raj"], [157, "Lim Kok Wai"], [175, "Aizhan"]],
+    k: [[-1.52, 6.6, 1], [-10.4, 7.72, -1], [7.7, -14.08, -1], [-56.7, -110.5, 1], [71.6, -109, -1]],
+    s: "I have been round the world sixteen times today, and I didn't walk a single step. Up there grass grows in a box. I looked at it for a long time. Then I remembered that I am only a mouse-deer, and that somebody would count the leaves." },
   greatwall: { p: [[1, "Bolad"], [33, "Lin Bao"], [41, "Gao Tie"], [54, "Jin Tie"], [68, "Cao Fu"], [78, "Wang Fu"], [108, "Sun De"], [120, "Liu Yong"]],
     k: [[-195.4, 5.4, 1], [-1.6, 0.05, 1], [83.2, -5.35, -1], [181.0, 94.62, -1], [262.6, 31.3, 1]],
     s: "I walked along the whole wall, on the top, where nobody looks down. At the gate they asked me: who, where from, what is in the sack? I said: nobody, from nowhere, nothing. They wrote it all down." },

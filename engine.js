@@ -3836,7 +3836,7 @@ function drawBackground(S, c, dt, ox, oy, bakeGrain) {
     var bp = gb.ctx; bp.setMode(1); bp.reset(cam.px * dpr); bp.save(); gb.px = cam.px; gb._xf = 0; gb._flip = 1; gb._st.length = 0; gb._a0 = 1;
     try { if (ui.frame) ui.frame.apply(gb); ui.fn(gb, S.t, dt); } catch (e) { S._err(ui, e); } bp.restore(); T.globalAlpha = 1; }
   if (nb) { gb.ctx.setMode(0); bm('bg.baked'); } rt._bgBaked = true;
-  if (bakeGrain) { T.setTransform(1, 0, 0, 1, 0, 0); T.globalAlpha = 1; T.fillStyle = XS.texPattern(T, 'grain', ox * dpr, oy * dpr); T.fillRect(0, 0, DW, DH); } bm('bg.grain');
+  if (bakeGrain) { T.setTransform(1, 0, 0, 1, 0, 0); T.globalAlpha = S.def.grain == null ? 1 : S.def.grain; /* a dark picture (space) takes less of the light grain */ T.fillStyle = XS.texPattern(T, 'grain', ox * dpr, oy * dpr); T.fillRect(0, 0, DW, DH); T.globalAlpha = 1; } bm('bg.grain');
   if (sig >= 0) { blit(T, 0); T.setTransform(1, 0, 0, 1, 0, 0); rt._backDone = true; bm('bg.back'); }
   c.drawImage(bgC, 0, 0); bgS.sig = sig; bgS.ok = true; bgS.S = S; bgS.x = cam.x; bgS.y = cam.y; bgS.px = cam.px; bgS.age = 0; bgS.grain = bakeGrain; return bakeGrain;
 }
@@ -3899,7 +3899,7 @@ function render(dt) {
   g.begin(c, cam.px, ox, oy, dpr, S.t, dt); g.view.x0 = view.x0; g.view.y0 = view.y0; g.view.x1 = view.x1; g.view.y1 = view.y1;
   mark('background'); g.begin(c, cam.px, ox, oy, dpr, S.t, dt); var dn0 = rt.stats.dyn + rt.stats.people; drawBand(S, 'under', S.t, dt); rt._underN = rt.stats.dyn + rt.stats.people - dn0; mark('under');
   /* style pass: one streaky granulation over the background wash and everything painted under the plate (sea, far ships): paper shows through */
-  if (XS.style.on && XS.style.grain > 0 && !grainDone) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = XS.texPattern(c, 'grain', ox * dpr, oy * dpr); c.fillRect(0, 0, W * dpr, H * dpr); }
+  if (XS.style.on && XS.style.grain > 0 && !grainDone) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = S.def.grain == null ? 1 : S.def.grain; c.fillStyle = XS.texPattern(c, 'grain', ox * dpr, oy * dpr); c.fillRect(0, 0, W * dpr, H * dpr); c.globalAlpha = 1; }
   /* s3: night (play/daytime.js): the background is darkened first, the drawing goes on a sheet of its own, is darkened there and laid over it */
   var c0 = c; if (dark) { XS.day.back(S, c, dt); c = rt.ctx = XS.day.begin(); }
   mark('grain'); if (!rt._backDone) blit(c, 0); mark('blit');
