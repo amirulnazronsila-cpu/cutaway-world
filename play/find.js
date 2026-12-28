@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  olympus: { p: [[13, "Eros"], [20, "Glaukos"], [47, "Pan"], [70, "Hypnos"], [86, "Menoitios"], [128, "Barba Vasilis"], [137, "Tan Wei"], [144, "Lefteris"]],
+    k: [[3.1, 60, -1], [-72.4, 110.7, 1], [21.0, -56, -1], [54, -104, -1], [132.2, 4.7, 1]],
+    s: "I was up with the gods and down with the dead, and both times somebody offered me a snack. I said no, thank you. One seed, and you have to stay for half the year." },
   pyramid: { p: [[13, "Baufre"], [36, "Nebi"], [40, "Rahotep"], [23, "Tjenti"], [55, "Iymery"], [69, "Tepes"], [82, "Merer"], [76, "Peseshet"]],
     k: [[4.95, -30.72, 1], [-14.6, 99.7, -1], [180.4, -14.0, 1], [249.2, -10.1, -1], [-128.2, 0, 1]],
     s: "Two million three hundred thousand stones, so that one man can lie down in peace. I only need some grass. But I did count them. Almost." },
