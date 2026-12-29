@@ -27,7 +27,7 @@ A.listen(function (k, a, b) { if (Z && Z.id === (rt.S && rt.S.id)) { if (k === '
 
 /* ================= the golden gong ================= */
 /* the way through the pictures, five to a chapter */
-var WAY = ['ledang', 'smart', 'klcc', 'kaifeng', 'greatwall', 'himeji', 'ranikivav', 'gardens', 'pyramid', 'olympus', 'baths', 'colosseum', 'pisa', 'eiffel', 'cathedral', 'castle', 'tower', 'globe', 'victory', 'parliament', 'towerbridge', 'underground', 'printhouse', 'rocket', 'greatbritain', 'brooklyn', 'whitehouse', 'machu', 'iss', 'melaka'];
+var WAY = ['ledang', 'smart', 'klcc', 'kaifeng', 'greatwall', 'himeji', 'ranikivav', 'gardens', 'pyramid', 'olympus', 'baths', 'colosseum', 'pisa', 'eiffel', 'dday', 'cathedral', 'castle', 'tower', 'globe', 'victory', 'parliament', 'towerbridge', 'underground', 'printhouse', 'rocket', 'greatbritain', 'brooklyn', 'whitehouse', 'machu', 'iss', 'melaka'];
 var WHO = [['gajah', 'Sang Gajah', 'the elephant', 'gajah'], ['buaya', 'Sang Buaya', 'the crocodile', 'buaya'], ['harimau', 'Sang Harimau', 'the tiger', 'harimau'], ['monyet', 'Sang Monyet', 'the monkey', 'monyet'], ['merak', 'Sang Merak', 'the peacock', 'burung merak'], ['memerang', 'Sang Memerang', 'the otter', 'memerang'], ['siput', 'Sang Siput', 'the snail', 'siput']];
 var CLUE = [
   ['gajah', 'The door to the lookout of the Twin Towers is as wide as a school desk, and the piece lay behind it. Our thief simply walked through.', 'Pintu ke tempat meninjau di Menara Berkembar hanya selebar meja sekolah, dan cebisan itu terletak di belakangnya. Pencuri kita masuk begitu sahaja.'],

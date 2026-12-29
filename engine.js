@@ -3293,7 +3293,7 @@ sp.action = function (o) {
   var a = { id: o.id, camera: typeof o.camera === 'function' ? o.camera : null, label: o.label || o.id, desc: o.desc || '', duration: o.duration || 10, cooldown: o.cooldown || 0, toggle: !!o.toggle, onStart: o.onStart || null, update: o.update || null, onEnd: o.onEnd || null, running: false, t0: -1e9, p: 0, readyAt: 0, on: false, count: 0 };
   this.actions.push(a); this.actionMap[o.id] = a; return a;
 };
-var ONESHOW = { pyramid: 1, himeji: 1, olympus: 1, greatwall: 1, iss: 1, pisa: 1, machu: 1, smart: 1 };
+var ONESHOW = { dday: 1, pyramid: 1, himeji: 1, olympus: 1, greatwall: 1, iss: 1, pisa: 1, machu: 1, smart: 1 };
 sp.fire = function (id) {
   var a = this.actionMap[id]; if (!a) { fail('fire: unknown action ' + id); return false; }
   if (a.toggle) { a.on = !a.on; a.t0 = this.t; a.count++; if (a.on && a.onStart) a.onStart(this); if (!a.on && a.onEnd) a.onEnd(this); return true; }
@@ -4340,7 +4340,7 @@ ui.init = function () {
   function yearText(m) { return T(m.made) || (m.year == null ? '' : m.year < 0 ? (-m.year) + T(' BC') : m.year < 1000 ? T('AD ') + m.year : String(m.year)); }
   XS.applyStatic();
   function buildGallery() { grid.textContent = '';
-  var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'];
+  var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty', 'Thirty-one', 'Thirty-two', 'Thirty-three', 'Thirty-four', 'Thirty-five', 'Thirty-six', 'Thirty-seven', 'Thirty-eight', 'Thirty-nine', 'Forty'];
   var cw = $('xs-count-word'), cn = $('xs-count'); if (cw) cw.textContent = T(WORDS[man.length] || String(man.length)); if (cn) cn.textContent = man.length; if (XS.home) { XS.home.build(grid, man); return; }
   (function () {
     var sec = el('section', 'xs-list'), hd = el('header', 'xs-list-head');

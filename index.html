@@ -1006,6 +1006,14 @@ html[data-night="1"] .my-a svg{background:#d9ccb0;border-radius:8px}
 .xs-tune{display:flex;gap:10px;width:100%;text-align:left;align-items:flex-start;padding:8px 12px;border:0;border-top:1px dashed var(--line2);background:none;color:var(--ink);cursor:pointer}.xs-tune[aria-pressed="true"]{background:rgba(226,181,58,.22)}
 .xs-tune i{flex:0 0 24px;font-style:normal;font-size:14px;line-height:22px;color:#a4322a}.xs-tune span{flex:1}.xs-tune b{font-family:var(--f-display);font-weight:400;font-size:18px;margin-right:8px}.xs-tune em{font-family:var(--f-text);font-size:15px;color:var(--ink2)}.xs-tune small{display:block;font-family:var(--f-text);font-size:15.5px;line-height:1.22;color:var(--ink2)}
 .xs-mix-n{display:block;font-family:var(--f-text);font-size:15px;color:var(--ink2)}
+#xs-war{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(30,20,16,.62);padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
+#xs-war[hidden]{display:none}
+.xs-war-c{position:relative;width:min(460px,100%);max-height:100%;overflow:auto;padding:20px 22px 16px;background:var(--paper,#fbf4e0)}
+.xs-war-c h2{margin:0 0 8px;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.05;color:var(--ink)}
+.xs-war-c p{margin:0 0 10px;line-height:1.45}
+.xs-war-r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.xs-war-r .xs-btn{min-height:44px;padding:0 16px}
+.xs-war-r .xs-war-1{background:var(--ink);color:var(--paper,#fbf4e0)}
 
 </style>
 
@@ -1178,6 +1186,7 @@ html[data-night="1"] .my-a svg{background:#d9ccb0;border-radius:8px}
     <div class="xs-set-r"><b>Colours of the pages</b><div class="xs-sw" role="group" data-set="night"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Day</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">Night</button></div><small>Night colours are dark and easy on the eyes. Automatic does what your phone does.</small></div>
     <div class="xs-set-r"><b>Battery saver</b><div class="xs-sw" role="group" data-set="saver"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div><small id="xs-set-bat">Calmer movement and a slightly softer picture. Automatic switches it on when the battery falls below a quarter.</small></div>
     <div class="xs-set-r"><b>Drawn by a pen</b><div class="xs-sw" role="group" data-set="pen"><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div><small>A picture that you open for the first time draws itself in two seconds. Tap to skip it.</small></div>
+    <div class="xs-set-r"><b>Blood in war scenes</b><div class="xs-sw" role="group" data-set="blood"><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div><small>People also fall when it is off. The first war picture asks you.</small></div>
     <div class="xs-set-r"><b>Picture quality</b><div class="xs-sw" role="group" data-set="quality"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="high" aria-pressed="false">Sharpest</button><button class="xs-btn" type="button" data-v="light" aria-pressed="false">Light</button></div><small id="xs-set-fps">Automatic lowers the sharpness by itself when the pictures get slow. Light is best for older phones.</small></div>
     <div class="xs-set-r" id="xs-set-turn"><b>Screen</b><div class="xs-sw" role="group" data-set="side"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Follows the phone</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">Sideways</button></div><small>Sideways works even when the rotation lock of your phone is on.</small></div>
     <div class="xs-set-r"><b>Automatic tour</b><div class="xs-sw" role="group" data-set="tour"><button class="xs-btn" type="button" data-v="one" aria-pressed="false">This picture</button><button class="xs-btn" type="button" data-v="all" aria-pressed="false">All pictures</button></div><small>Open a picture, press Tour and then Auto. With all pictures it shows one scene after the other, with a show in between: good for a television.</small></div>
@@ -1190,6 +1199,7 @@ html[data-night="1"] .my-a svg{background:#d9ccb0;border-radius:8px}
 <script>window.XS_BUNDLED = true; /* scenes load as one file each from dist/<id>.js (tools/bundle.sh) */</script>
 <script src="engine.js"></script>
 <script src="play/handkit.js"></script>
+<script src="play/fx.js"></script>
 <script src="scenes/manifest.js"></script>
 <script src="play/daytime.js"></script>
 <script src="play/weather.js"></script>
@@ -1216,12 +1226,13 @@ html[data-night="1"] .my-a svg{background:#d9ccb0;border-radius:8px}
 <script src="play/ground.js"></script>
 <script src="play/sound.js"></script>
 <script src="play/music.js"></script>
+<script src="play/war.js"></script>
 <script src="play/home.js"></script>
 <script src="play/more.js"></script>
 <script src="play/version.js"></script>
 <script src="play/comfort.js"></script>
 <script src="play/atlas.js"></script>
-<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.music.init(); XS.day.init(); XS.weather.init(); XS.pen.init(); XS.play.init(); XS.mission.init(); XS.hunt.init(); XS.build.init(); XS.comfort.init(); XS.more.init(); XS.home.init(); XS.me.init(); XS.card.init(); XS.cloud.init();</script>
+<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.music.init(); XS.war.init(); XS.day.init(); XS.weather.init(); XS.pen.init(); XS.play.init(); XS.mission.init(); XS.hunt.init(); XS.build.init(); XS.comfort.init(); XS.more.init(); XS.home.init(); XS.me.init(); XS.card.init(); XS.cloud.init();</script>
 <script src="app.js"></script>
 <script>/* the name of the place ends where the buttons begin, in every window and both languages */ (function () { var tl = document.querySelector('.xs-tl'), tr = document.querySelector('.xs-tr'); function fit() { if (!tl.offsetParent && !tl.getClientRects().length) return; tl.style.maxWidth = ''; var a = XS.box(tl), m = 1e9; Array.prototype.forEach.call(tr.children, function (e) { var r = XS.box(e); if (r.width && r.top < a.bottom && r.bottom > a.top && r.left > a.left) m = Math.min(m, r.left); }); if (m < 1e9 && a.right > m - 8) tl.style.maxWidth = Math.max(60, m - a.left - 8) + 'px'; } if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(tr); ro.observe(document.getElementById('xs-title')); Array.prototype.forEach.call(tr.children, function (e) { ro.observe(e); }); } window.addEventListener('resize', fit); })();</script>
 

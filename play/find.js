@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  dday: { p: [[1, "Eddie"], [5, "Walter"], [7, "Sam"], [12, "Al"], [15, "Joe"], [20, "Karl"], [23, "Emil"], [26, "Father Louis"]],
+    k: [[-203, -2.5, 1], [-127, 7.4, -1], [24.6, 8.6, -1], [79.6, 10.1, -1], [101.5, 38.4, -1]],
+    s: "I made myself very small today and lay very flat. Then I noticed that everybody else was doing the same, on both sides. That was the strangest thing of all." },
   smart: { p: [[4, "Vijay"], [8, "Li Ting"], [13, "Ah Moi"], [19, "Kumar"], [23, "Syafiq"], [26, "Soon Huat"], [32, "Kamal"], [35, "Farah"]],
     k: [[22.5, -32.1, -1], [8.0, 8.8, -1], [28.4, 22.7, -1], [-9.5, -21.7, -1], [-37.4, 7.56, -1]],
     s: "I have lived here longer than the city. They asked the river to go round, and built it a door of its own. Very polite. At me they only honk." },
