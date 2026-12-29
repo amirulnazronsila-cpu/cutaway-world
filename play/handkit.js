@@ -25,8 +25,8 @@ XS.hk = function (S) {
   h.tall = function () { var q = XS.rt; return !!q && q.H > q.W; };
 
   /* ---------- the ruler with years ---------- o: { x, y, w, stops: [[value, label, en, ms, year to show]], now: index of the picture's own year, view, title, desc, ms, big(value) } */
-  h.year = function (o) { var n = o.stops.length, X0, WW, hh, s, Y, wide = [o.x, o.y, o.w], isT = null;
-    function fit() { var q = !!o.tall && h.tall(), a = q ? o.tall : wide, T = S.touchMap && S.touchMap.tahun; if (q === isT) return; isT = q; o.x = a[0]; o.y = a[1]; o.w = a[2]; X0 = o.x + o.w * .06; WW = o.w * .88; hh = o.w * .19; s = o.w / 60; Y = o.y + hh * .36; if (T) T.box = [o.x, o.y, o.x + o.w, o.y + hh * .62]; } fit(); if (o.tall) S.onUpdate(fit);
+  h.year = function (o) { var n = o.stops.length, X0, WW, hh, s, Y, isT = 0;
+    function fit() { var c = XS.rt && XS.rt.cam, w = o.tall && c && c.px ? clamp(260 / c.px, o.tall[0], o.tall[1]) : o.w, T = S.touchMap && S.touchMap.tahun; if (abs(w - isT) < .5) return; isT = w; if (o.tall) o.x += (o.w - w) / 2; o.w = w; X0 = o.x + o.w * .06; WW = o.w * .88; hh = o.w * .19; s = o.w / 60; Y = o.y + hh * .36; if (T) T.box = [o.x, o.y, o.x + o.w, o.y + hh * .62]; } fit(); if (o.tall) S.onUpdate(fit);
     function v2u(v) { for (var i = 1; i < n; i++) if (v <= o.stops[i][0]) return (i - 1 + (v - o.stops[i - 1][0]) / (o.stops[i][0] - o.stops[i - 1][0])) / (n - 1); return 1; } function u2v(u) { var q = clamp(u, 0, 1) * (n - 1), i = Math.min(n - 2, Math.floor(q)); return o.stops[i][0] + (o.stops[i + 1][0] - o.stops[i][0]) * (q - i); }
     /* the pins and names belong to the picture's own year */ var hid = false; S.onUpdate(function () { var q = K.yr != null && !(h.keepPeople && h.keepPeople()); if (q === hid) return; hid = q; S.hotspots.concat(S.zones).forEach(function (z) { if (q) { z._mx = z.maxPx; z.maxPx = 0; } else if (z._mx != null) { z.maxPx = z._mx; z._mx = null; } }); });
     h.yr = function () { return K.yr == null ? o.stops[o.now][0] : K.yr; }; var wasN = -1;

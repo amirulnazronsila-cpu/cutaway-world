@@ -267,7 +267,7 @@ XS.part('klcc', function (S) {
 
   /* ================= lifts ================= */
   function cab(g, x, y, w, h, d, op) { g.rect(x - w / 2, y, w, h, F('#f7e6bd', 'fine')); g.rect(x - w / 2, y + h - 0.22, w, 0.22, { fill: '#fff8df' }); g.rect(x - w / 2, y, w, 0.12, { fill: '#6a5a52' }); if (g.px > 7) { g.line(x - w / 2 + 0.1, y + 1.0, x + w / 2 - 0.1, y + 1.0, H('fine', C.stDD)); g.rect(x - w / 2, y, 0.1 + 0.0, h, { fill: C.stD }); g.rect(x + w / 2 - 0.1, y, 0.1, h, { fill: C.stD }); } }
-  G.LIFTS.forEach(function (L) { S.mid({ name: 'lift ' + L.k + L.id, z: 40, bbox: [L.x - 1.3, L.y0 - 1.5, L.x + 1.3, L.y1 + 12], minPx: 1.3, when: function (t, S) { return S.state.build < 0; } }, function (g, t) { var y = L.at(t), hc = 2.75; if (L.k === 1 && !G.inOpen(y)) return; var top = L.k === 1 ? Math.min(L.y1 + 11, G.OPEN.filter(function (o) { return y >= o[0] && y < o[1]; })[0][1] - 1) : L.y1 + 11; if (g.px > 2.5) { g.line(L.x - 0.18, y + (L.dd ? 7.2 : 3.2), L.x - 0.18, top, H('hair', '#d9dde0')); g.line(L.x + 0.18, y + (L.dd ? 7.2 : 3.2), L.x + 0.18, top, H('hair', '#d9dde0')); } g.rect(L.x - 1.08, y - 0.35, 2.16, L.dd ? 7.6 : 3.5, F('#8d989f', 'fine')); cab(g, L.x, y, 1.9, hc); if (L.dd) cab(g, L.x, y + 4, 1.9, hc); }); });
+  G.LIFTS.forEach(function (L) { S.mid({ name: 'lift ' + L.k + L.id, z: 40, bbox: [L.x - 1.3, L.y0 - 1.5, L.x + 1.3, L.y1 + 12], minPx: 1.3, when: function (t, S) { return S.state.build < 0; } }, function (g, t) { var y = L.at(t), hc = 2.75; if (L.k === 1 && !G.inOpen(y)) return; var top = L.k === 1 ? Math.min(L.y1 + 11, (G.OPEN.filter(function (o) { return y >= o[0] && y < o[1]; })[0] || [0, L.y1 + 12])[1] - 1) : L.y1 + 11; if (g.px > 2.5) { g.line(L.x - 0.18, y + (L.dd ? 7.2 : 3.2), L.x - 0.18, top, H('hair', '#d9dde0')); g.line(L.x + 0.18, y + (L.dd ? 7.2 : 3.2), L.x + 0.18, top, H('hair', '#d9dde0')); } g.rect(L.x - 1.08, y - 0.35, 2.16, L.dd ? 7.6 : 3.5, F('#8d989f', 'fine')); cab(g, L.x, y, 1.9, hc); if (L.dd) cab(g, L.x, y + 4, 1.9, hc); }); });
 
   G.T.forEach(function (T) { S.mid({ name: 'lobby escalators ' + T.k, z: 36, bbox: [T.cx - 21, -0.6, T.cx + 21, 6.5] }, function (g) { [-1, 1].forEach(function (s) { K.escalator(g, [T.cx + s * 19.6, 0], [T.cx + s * 14.8, 5], { dir: S.state.build < 0 ? 1 : 0 }); }); }); });
 
@@ -822,7 +822,9 @@ XS.part('klcc', function (S) {
 
   /* ================= 1. the years: the show "The race to the top", held at one moment ================= */
   var act0 = G.act; G.act = function (S2, id) { if (id === 'race' && K.yr != null && !S2.actionRunning('race')) return K.yr; return act0(S2, id); };
-  h.year({ x: -27, y: 196, w: 54, tall: [-66, 208, 132], now: 7, mute: true, minPx: 1, big: function (v) { return K.yr == null ? L('Today', 'Hari ini') : st.year || ''; }, stops: [[1, 1992], [10, 1993], [24, 1994], [48, 1995], [63, 1996], [77, 1997], [84, 1998], [96, L('now', 'kini')]],
+  /* the ruler already says the year: no second big number in the sky */
+  S.onUpdate(function () { if (K.yr == null || S.actionRunning('race')) return; if (st.year) K.ytx = st.year; st.year = ''; });
+  h.year({ x: -27, y: 206, w: 54, tall: [54, 170], now: 7, mute: true, minPx: 1, big: function (v) { return K.yr == null ? L('Today', 'Hari ini') : K.ytx || ''; }, stops: [[1, 1992], [10, 1993], [24, 1994], [48, 1995], [63, 1996], [77, 1997], [84, 1998], [96, L('now', 'kini')]],
     title: 'Pull through the building years', desc: 'Drag the pin from the racecourse of 1992 to today. The towers grow under your finger.', ms: ['Tarik melalui tahun-tahun pembinaan', 'Seret pin dari padang lumba kuda 1992 hingga hari ini. Menara tumbuh di bawah jari anda.'],
     view: { x: 0, y: 112, w: 190, h: 420 }, moved: function () { S.redrawBackground(); } });
 
