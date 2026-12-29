@@ -4376,7 +4376,7 @@ ui.init = function () {
      The Scenes chip goes back in history when the scene was opened from the index (no pile of entries), otherwise it just clears the hash. */
   var fromGallery = false, galleryY = 0, root = document.documentElement;
   function route() {
-    var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    var id = decodeURIComponent(location.hash.replace(/^#/, '')); if (XS.card) id = XS.card.take(id);
     closeMenus();
     if (XS.atlas && XS.atlas.is(id)) { rt.close(); if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0; viewer.hidden = true; gallery.hidden = true; root.classList.add('xs-viewing'); window.scrollTo(0, 0); XS.atlas.open(id); return; } if (XS.atlas) XS.atlas.close();
     if (XS.play && XS.play.is(id)) { rt.close(); if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0; viewer.hidden = true; gallery.hidden = true; root.classList.add('xs-viewing'); window.scrollTo(0, 0); XS.play.open(id); return; } if (XS.play) XS.play.close();
