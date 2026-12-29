@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  korea: { p: [[7, "Zhao"], [8, "Miss Lin"], [9, "Cook Ma"], [10, "Nurse Chen"], [11, "Old Wei"], [14, "Lieutenant Carter"], [15, "Private Kim"], [16, "Doc Rivera"], [20, "Lieutenant Moore"], [23, "Sergeant Ruiz"]],
+    k: [[-190, 40, 1], [-157, 29, -1], [27, 38.4, 1], [15, 34.4, -1], [191, 30, -1]],
+    s: "Two sides, one hill, and nobody wants to live on it. I have a suggestion: give it to the cranes. Look, in the end that is what happened." },
   baghdad: { p: [[0, "Ali"], [3, "Rahma"], [4, "Musa"], [6, "Hamid"], [7, "Sitt Nasim"], [11, "Ibrahim"], [16, "Bilal"], [17, "Tariq"], [20, "Master Li"], [22, "Temur"]],
     k: [[-79, 0.6, 1], [-13, 0.6, -1], [46.6, 0.6, 1], [75, 0.6, -1], [127, 0.6, -1]],
     s: "Eighty thousand books, and a donkey can carry ten kilos. I would learn them all by heart. So far I have managed one: the cookery book." },

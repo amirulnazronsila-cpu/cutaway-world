@@ -3293,7 +3293,7 @@ sp.action = function (o) {
   var a = { id: o.id, camera: typeof o.camera === 'function' ? o.camera : null, label: o.label || o.id, desc: o.desc || '', duration: o.duration || 10, cooldown: o.cooldown || 0, toggle: !!o.toggle, onStart: o.onStart || null, update: o.update || null, onEnd: o.onEnd || null, running: false, t0: -1e9, p: 0, readyAt: 0, on: false, count: 0 };
   this.actions.push(a); this.actionMap[o.id] = a; return a;
 };
-var ONESHOW = { baghdad: 1, angkor: 1, dday: 1, pyramid: 1, himeji: 1, olympus: 1, greatwall: 1, iss: 1, pisa: 1, machu: 1, smart: 1 };
+var ONESHOW = { korea: 1, baghdad: 1, angkor: 1, dday: 1, pyramid: 1, himeji: 1, olympus: 1, greatwall: 1, iss: 1, pisa: 1, machu: 1, smart: 1 };
 sp.fire = function (id) {
   var a = this.actionMap[id]; if (!a) { fail('fire: unknown action ' + id); return false; }
   if (a.toggle) { a.on = !a.on; a.t0 = this.t; a.count++; if (a.on && a.onStart) a.onStart(this); if (!a.on && a.onEnd) a.onEnd(this); return true; }
