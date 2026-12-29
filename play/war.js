@@ -1,7 +1,7 @@
 /* Cutaway World 5.6: before the first picture of a war one is asked whether blood may be drawn. Until then, and if one does not answer, there is none.
    XS.comfort 'blood' = '' (not asked) | '0' | '1'. People fall either way; only the red is missing. */
 (function () { 'use strict';
-var XS = window.XS, rt = XS.rt, W = XS.war = { scenes: { dday: 1 } }, box = null, was = null;
+var XS = window.XS, rt = XS.rt, W = XS.war = { scenes: { baghdad: 1, dday: 1 } }, box = null, was = null;
 function L(en, ms) { return XS.lang === 'en' ? en : ms; }
 function el(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; }
 function btn(s, c, f) { var b = el('button', 'xs-btn ' + (c || ''), s); b.type = 'button'; b.onclick = f; return b; }
