@@ -3228,10 +3228,13 @@ sp.action = function (o) {
   var a = { id: o.id, camera: typeof o.camera === 'function' ? o.camera : null, label: o.label || o.id, desc: o.desc || '', duration: o.duration || 10, cooldown: o.cooldown || 0, toggle: !!o.toggle, onStart: o.onStart || null, update: o.update || null, onEnd: o.onEnd || null, running: false, t0: -1e9, p: 0, readyAt: 0, on: false, count: 0 };
   this.actions.push(a); this.actionMap[o.id] = a; return a;
 };
+var ONESHOW = { pyramid: 1, himeji: 1, olympus: 1, greatwall: 1, iss: 1, pisa: 1, machu: 1, smart: 1 };
 sp.fire = function (id) {
   var a = this.actionMap[id]; if (!a) { fail('fire: unknown action ' + id); return false; }
   if (a.toggle) { a.on = !a.on; a.t0 = this.t; a.count++; if (a.on && a.onStart) a.onStart(this); if (!a.on && a.onEnd) a.onEnd(this); return true; }
   if (a.running || this.t < a.readyAt) return false;
+  /* in the scenes with one big clock only one show runs at a time: the new one ends the old one */
+  if (ONESHOW[this.id] && a.camera) this.actions.forEach(function (q) { if (q !== a && !q.toggle && q.running && q.camera) { q.running = false; q.p = 0; if (q.onEnd) q.onEnd(this); } }, this);
   a.running = true; a.t0 = this.t; a.p = 0; a.count++; if (a.onStart) a.onStart(this); return true;
 };
 sp.actionProgress = function (id) { var a = this.actionMap[id]; return a ? (a.running ? a.p : 0) : 0; };

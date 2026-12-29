@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  smart: { p: [[4, "Vijay"], [8, "Li Ting"], [13, "Ah Moi"], [19, "Kumar"], [23, "Syafiq"], [26, "Soon Huat"], [32, "Kamal"], [35, "Farah"]],
+    k: [[22.5, -32.1, -1], [8.0, 8.8, -1], [28.4, 22.7, -1], [-9.5, -21.7, -1], [-37.4, 7.56, -1]],
+    s: "I have lived here longer than the city. They asked the river to go round, and built it a door of its own. Very polite. At me they only honk." },
   machu: { p: [[5, "Urqu"], [9, "Kantuta"], [12, "Mayta"], [22, "Illari"], [33, "Qispe"], [45, "Asháni"], [54, "Sunqu"], [64, "Chuqi"]],
     k: [[-50.7, 15.6, 1], [32.4, 5.6, 1], [80.9, -30.2, -1], [-1.0, 1.0, 1], [30.4, 59.9, 1]],
     s: "They carried the whole mountain up the mountain, basket after basket, and then they put grass on top so that nobody would notice. I noticed. I have put my ear to the ground. It says thank you, every time it rains." },
