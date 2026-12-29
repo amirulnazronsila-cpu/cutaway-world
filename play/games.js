@@ -75,7 +75,7 @@ A.km = km;
 function far(g) { if (g === G.id) return { ok: true, p: 5 }; if (g === 'iss' || G.id === 'iss') return { sky: G.id === 'iss' ? 1 : -1, p: 0 }; var q = km(g, G.id), d = q[0]; return { d: d, a: q[1], p: d < 150 ? 4 : d < 1500 ? 3 : d < 5000 ? 2 : d < 9500 ? 1 : 0 }; }
 function when(g) { var a = man(g).year, b = man(G.id).year; return Math.abs(a - b) <= 25 ? 0 : b > a ? 1 : -1; }
 function hush(v) { rt.mystery = v; rt.gaming = v; rt._nopins = v; rt.labels = !v; viewer.classList.toggle('xs-gaming', v); }
-function begin(id, spot, daily) { G = A.G = { on: true, id: id, sp: spot, daily: daily, l: [], end: false, q: '', ready: false }; var o = daily && gs.d[A.today()]; if (o) { G.l = o.g.slice(); G.end = G.l.indexOf(id) >= 0 || G.l.length >= TRY; } hush(true); viewer.hidden = false; rt.resize(); document.title = A.pages.teka.title() + ' · Cutaway World';
+function begin(id, spot, daily) { G = A.G = { on: true, id: id, sp: spot, daily: daily, l: [], end: false, q: '', ready: false }; var o = daily && gs.d[A.today()]; if (o) { G.l = o.g.slice(); G.end = G.l.indexOf(id) >= 0 || G.l.length >= TRY; } hush(true); viewer.hidden = false; viewer.setAttribute('inert', ''); rt.resize(); document.title = A.pages.teka.title() + ' · Cutaway World';
   rt.open(id).then(function (S) { if (!S || !G.on || G.id !== id) return; document.title = A.pages.teka.title() + ' · Cutaway World'; hush(true); view(true); G.ready = true; if (rt.speed !== 1) $('xs-sp-1').click(); hush(true); }, function () {}); }
 /* the whole picture as it opens on a wide screen, also when the phone is held upright: [x, y, metres across] */
 function whole() { if (G.hm && G.hm[3] === rt.S) return G.hm; var w = rt.W, h = rt.H, v; rt.W = 800; rt.H = 500; v = rt.homeView(); G.hm = [v.x, v.y, 800 / v.px, rt.S]; rt.W = w; rt.H = h; rt.homeView(); return G.hm; }
@@ -106,7 +106,7 @@ A.pages.teka = { title: function () { return L('Guess the place', 'Teka tempat')
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function practice() { var l = ids().filter(function (id) { return id !== G.id; }), id = l[Math.floor(Math.random() * l.length)], g = D[id].g; stopLive(); live = null; begin(id, g[Math.floor(Math.random() * g.length)], false); A.redraw(); page.scrollTop = 0; }
 A.practice = practice;
-function stopLive() { if (!G.on) return; G.on = false; hush(false); rt.close(); viewer.hidden = true; live = null; gc = null; }
+function stopLive() { if (!G.on) return; G.on = false; hush(false); rt.close(); viewer.hidden = true; viewer.removeAttribute('inert'); live = null; gc = null; }
 
 /* ================= the daily challenge ================= */
 var ds = load('lc-day', { d: {}, b: 0 }); A.dayStore = ds;
