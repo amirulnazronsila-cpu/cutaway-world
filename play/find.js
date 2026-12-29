@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  angkor: { p: [[0, "Sok"], [2, "Kosal"], [4, "Somnath"], [5, "Bopha"], [7, "Srey"], [9, "Vanna"], [11, "Tep"], [12, "Mony"]],
+    k: [[-172, 0.2, 1], [-16.4, 22, 1], [86, 3.3, -1], [50, 10.3, -1], [156, 1.5, -1]],
+    s: "They carried a whole ocean away in baskets to build a mountain. I would simply have looked for a mountain. But I must say: the view from here is good." },
   dday: { p: [[1, "Eddie"], [5, "Walter"], [7, "Sam"], [12, "Al"], [15, "Joe"], [20, "Karl"], [23, "Emil"], [26, "Father Louis"]],
     k: [[-203, -2.5, 1], [-127, 7.4, -1], [24.6, 8.6, -1], [79.6, 10.1, -1], [101.5, 38.4, -1]],
     s: "I made myself very small today and lay very flat. Then I noticed that everybody else was doing the same, on both sides. That was the strangest thing of all." },
