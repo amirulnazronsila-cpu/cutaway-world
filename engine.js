@@ -3996,8 +3996,8 @@ function pickActionCam(S, off) { var best = null; for (var i = 0; i < S.actions.
 function limits() { var S = rt.S; if (!S) return; var b = S.bounds; rt.minPx = Math.min(rt.W / (b.x1 - b.x0), rt.H / (b.y1 - b.y0)) * 0.94; rt.maxPx = Math.max(rt.minPx * 2, S.def.maxPx || 220); }
 function clampCam(o, kx, ky, kp) { var S = rt.S; if (!S) return; var b = S.bounds; o[kp] = clamp(o[kp], rt.minPx, rt.maxPx); var hw = rt.W / 2 / o[kp], hh = rt.H / 2 / o[kp], mx = (b.x1 - b.x0) * 0.03, my = (b.y1 - b.y0) * 0.03;
   /* a view larger than the bounds may sit anywhere that still covers them (r3: was forced to the centre) */
-  var x0 = b.x0 - mx + hw, x1 = b.x1 + mx - hw; o[kx] = x0 > x1 ? clamp(o[kx], x1, x0) : clamp(o[kx], x0, x1); var y0 = b.y0 - my + hh, y1 = b.y1 + my - hh, pb = (rt.padB || 0) / o[kp]; /* m9: rt.padB = px of the view hidden under a bottom sheet: the camera may sink that much further so what was tapped can clear the sheet */
-  o[ky] = y0 > y1 ? clamp(o[ky], y1 - pb, y0) : clamp(o[ky], y0 - pb, y1); }
+  var x0 = b.x0 - mx + hw, x1 = b.x1 + mx - hw; var pX = (rt.padX || 0) / o[kp], pY = (rt.padY || 0) / o[kp]; /* 5.2: the camera of the photo hunt may lean over the edge of the sheet */ o[kx] = x0 > x1 ? clamp(o[kx], x1 - pX, x0 + pX) : clamp(o[kx], x0 - pX, x1 + pX); var y0 = b.y0 - my + hh, y1 = b.y1 + my - hh, pb = (rt.padB || 0) / o[kp]; /* m9: rt.padB = px of the view hidden under a bottom sheet: the camera may sink that much further so what was tapped can clear the sheet */
+  o[ky] = y0 > y1 ? clamp(o[ky], y1 - pb - pY, y0 + pY) : clamp(o[ky], y0 - pb - pY, y1 + pY); }
 rt.setView = function (x, y, px, instant) { cam.tx = x; cam.ty = y; cam.tpx = px; cam.anchor = null; cam.fly = null; clampCam(cam, 'tx', 'ty', 'tpx'); if (instant) { cam.x = cam.tx; cam.y = cam.ty; cam.px = cam.tpx; cam.vx = cam.vy = 0; } notifyCam(); };
 /* ---------- home view: def.home {x,y,w[,h]} | def.home/homeBounds {x0,y0,x1,y1} | automatic crop to the subject ---------- */
 function autoHomeBox(S) {
@@ -4339,9 +4339,9 @@ ui.init = function () {
   man = man.map(function (x) { return x.m; });
   function yearText(m) { return T(m.made) || (m.year == null ? '' : m.year < 0 ? (-m.year) + T(' BC') : m.year < 1000 ? T('AD ') + m.year : String(m.year)); }
   XS.applyStatic();
-  function buildGallery() { grid.textContent = ''; if (XS.home) { XS.home.build(grid, man); return; }
+  function buildGallery() { grid.textContent = '';
   var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'];
-  var cw = $('xs-count-word'), cn = $('xs-count'); if (cw) cw.textContent = T(WORDS[man.length] || String(man.length)); if (cn) cn.textContent = man.length;
+  var cw = $('xs-count-word'), cn = $('xs-count'); if (cw) cw.textContent = T(WORDS[man.length] || String(man.length)); if (cn) cn.textContent = man.length; if (XS.home) { XS.home.build(grid, man); return; }
   (function () {
     var sec = el('section', 'xs-list'), hd = el('header', 'xs-list-head');
     hd.appendChild(el('h2', null, T('The scenes'))); hd.appendChild(el('span', 'xs-list-note', ranked ? T('our favourites first') : T('in the order their subjects were built, oldest first')));
@@ -4367,7 +4367,7 @@ ui.init = function () {
   ui.fromIndex = function () { fromGallery = true; };
   buildGallery();
   /* language switch: BM / EN, in the index and in every scene; the choice is remembered in this browser */
-  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.words) XS.words.relang(); if (XS.story) XS.story.relang(); if (XS.colour) XS.colour.relang(); if (XS.prize) XS.prize.relang(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
+  function langChanged() { XS.applyStatic(); buildGallery(); if (XS.words) XS.words.relang(); if (XS.story) XS.story.relang(); if (XS.colour) XS.colour.relang(); if (XS.prize) XS.prize.relang(); if (XS.atlas && XS.atlas.state().mode) { XS.atlas.relang(); return; } if (XS.play && XS.play.at()) { XS.play.relang(); return; } if (!viewer.hidden && S) { var m = manOf(S.id); names(S); rt.ui.relang(m); S.staticVersion++; S.redrawBackground(); S.crowds.length; rt._camDirty = true; } else document.title = 'Cutaway World'; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); XS.setLang(l === 'toggle' ? (XS.lang === 'ms' ? 'en' : 'ms') : l, rt.S && !viewer.hidden ? rt.S.id : null).then(langChanged); }); });
   function manOf(id) { return (XS.manifest || []).filter(function (x) { return x.id === id; })[0]; }
   function names(s) { var ti = T(s.def.title || s.id); $('xs-title').textContent = ti; $('xs-tb-subject').textContent = ti; $('xs-tb-sub').textContent = T(s.def.subtitle || 'SECTION A–A'); document.title = ti + ' · Cutaway World'; }
@@ -4379,7 +4379,8 @@ ui.init = function () {
     var id = decodeURIComponent(location.hash.replace(/^#/, ''));
     closeMenus();
     if (XS.atlas && XS.atlas.is(id)) { rt.close(); if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0; viewer.hidden = true; gallery.hidden = true; root.classList.add('xs-viewing'); window.scrollTo(0, 0); XS.atlas.open(id); return; } if (XS.atlas) XS.atlas.close();
-    if (!id) { rt.close(); viewer.hidden = true; gallery.hidden = false; if (XS.atlas) XS.atlas.inside = false; root.classList.remove('xs-viewing'); fromGallery = false; document.title = 'Cutaway World'; if (XS.side) gallery.scrollTop = galleryY; else window.scrollTo(0, galleryY); return; }
+    if (XS.play && XS.play.is(id)) { rt.close(); if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0; viewer.hidden = true; gallery.hidden = true; root.classList.add('xs-viewing'); window.scrollTo(0, 0); XS.play.open(id); return; } if (XS.play) XS.play.close();
+    if (!id) { if (XS.play) XS.play.inside = false; rt.close(); viewer.hidden = true; gallery.hidden = false; if (XS.atlas) XS.atlas.inside = false; root.classList.remove('xs-viewing'); fromGallery = false; document.title = 'Cutaway World'; if (XS.side) gallery.scrollTop = galleryY; else window.scrollTo(0, galleryY); return; }
     if (!gallery.hidden) galleryY = XS.side ? gallery.scrollTop : window.scrollY || 0;
     gallery.hidden = true; viewer.hidden = false; root.classList.add('xs-viewing'); window.scrollTo(0, 0); setLoading(T('Inking the scene…'));
     var m = (XS.manifest || []).filter(function (x) { return x.id === id; })[0];
