@@ -1,0 +1,14 @@
+# The free Supabase project behind the login goes to sleep after a week without visitors. This knocks on its door twice a day.
+name: Keep the game server awake
+on:
+  schedule:
+    - cron: '17 1,13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  knock:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS --retry 5 --retry-delay 20 --retry-all-errors -X POST "https://cgpvlnmxexzrdjntrodt.supabase.co/rest/v1/rpc/ping_game" -H "apikey: sb_publishable_pQu0l4nNUogvS3fGzfaU5A_tZeKcWC1" -H "Content-Type: application/json" -d '{}'
