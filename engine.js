@@ -3997,7 +3997,7 @@ function limits() { var S = rt.S; if (!S) return; var b = S.bounds; rt.minPx = M
 function clampCam(o, kx, ky, kp) { var S = rt.S; if (!S) return; var b = S.bounds; o[kp] = clamp(o[kp], rt.minPx, rt.maxPx); var hw = rt.W / 2 / o[kp], hh = rt.H / 2 / o[kp], mx = (b.x1 - b.x0) * 0.03, my = (b.y1 - b.y0) * 0.03;
   /* a view larger than the bounds may sit anywhere that still covers them (r3: was forced to the centre) */
   var x0 = b.x0 - mx + hw, x1 = b.x1 + mx - hw; var pX = (rt.padX || 0) / o[kp], pY = (rt.padY || 0) / o[kp]; /* 5.2: the camera of the photo hunt may lean over the edge of the sheet */ o[kx] = x0 > x1 ? clamp(o[kx], x1 - pX, x0 + pX) : clamp(o[kx], x0 - pX, x1 + pX); var y0 = b.y0 - my + hh, y1 = b.y1 + my - hh, pb = (rt.padB || 0) / o[kp]; /* m9: rt.padB = px of the view hidden under a bottom sheet: the camera may sink that much further so what was tapped can clear the sheet */
-  o[ky] = y0 > y1 ? clamp(o[ky], y1 - pb - pY, y0 + pY) : clamp(o[ky], y0 - pb - pY, y1 + pY); }
+  var pT = S.keep && S.keep.card === 'tahun' ? 84 / o[kp] : 0; /* 5.4: room for the menu bar above the ruler with the years */ o[ky] = y0 > y1 ? clamp(o[ky], y1 - pb - pY, y0 + pY + pT) : clamp(o[ky], y0 - pb - pY, y1 + pY + pT); }
 rt.setView = function (x, y, px, instant) { cam.tx = x; cam.ty = y; cam.tpx = px; cam.anchor = null; cam.fly = null; clampCam(cam, 'tx', 'ty', 'tpx'); if (instant) { cam.x = cam.tx; cam.y = cam.ty; cam.px = cam.tpx; cam.vx = cam.vy = 0; } notifyCam(); };
 /* ---------- home view: def.home {x,y,w[,h]} | def.home/homeBounds {x0,y0,x1,y1} | automatic crop to the subject ---------- */
 function autoHomeBox(S) {
