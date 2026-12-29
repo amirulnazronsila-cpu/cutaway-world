@@ -1478,6 +1478,11 @@ K.water = function (g, x0, x1, y, o) {
   if (flat) { c.lineTo(a, y); c.lineTo(b, y); } else { var xs = Math.floor(a / step) * step; for (x = xs; x < b + step; x += step) { var xx = clamp(x, a, b); c.lineTo(xx, y + K.waveY(xx, t, o)); } }
   c.lineTo(b, botV); c.closePath(); g.paint({ fill: col.base, alpha: o.alpha });
   if (o.line !== false) { c.beginPath(); if (flat) { c.moveTo(a, y); c.lineTo(b, y); } else { var xs2 = Math.floor(a / step) * step, first = true; for (x = xs2; x < b + step; x += step) { var x2 = clamp(x, a, b); if (first) { c.moveTo(x2, y + K.waveY(x2, t, o)); first = false; } else c.lineTo(x2, y + K.waveY(x2, t, o)); } } g.paint({ stroke: o.crest || col.light, lw: 'obj' }); }
+  if (!flat && o.skin !== false && !g.measuring && (y - bot) * g.px > 9) { var raw5 = g.raw || c, ga5 = raw5.globalAlpha, gr5 = c.createLinearGradient(0, y + amp, 0, Math.max(botV, y - Math.max(1.6, len * 0.5))); gr5.addColorStop(0, 'rgba(236,248,250,0.34)'); gr5.addColorStop(0.35, 'rgba(206,234,240,0.12)'); gr5.addColorStop(1, 'rgba(206,234,240,0)');
+    c.beginPath(); c.moveTo(a, botV); for (x = Math.floor(a / step) * step; x < b + step; x += step) { var x5 = clamp(x, a, b); c.lineTo(x5, y + K.waveY(x5, t, o)); } c.lineTo(b, botV); c.closePath(); c.fillStyle = gr5; raw5.globalAlpha = ga5 * (o.alpha == null ? 1 : o.alpha); c.fill();
+    var dy5 = Math.min((y - bot) * 0.3, amp * 2.2 + 3 / g.px); c.beginPath(); for (x = Math.floor(a / step) * step, first = true; x < b + step; x += step) { x5 = clamp(x, a, b); var y5 = y - dy5 + K.waveY(x5 + len * 0.37, t * 0.8, o) * 0.7; if (hash(Math.floor(x / (len * 0.6)), 3) > 0.55) { first = true; continue; } if (first) { c.moveTo(x5, y5); first = false; } else c.lineTo(x5, y5); } g.paint({ stroke: col.light, lw: 'fine', alpha: 0.6 });
+    var cl5 = Math.max(len * 0.5, 26 / g.px), i5; c.beginPath(); for (i5 = Math.floor(a / cl5); i5 * cl5 < b; i5++) { var h5 = hash(i5, 41), tw5 = Math.sin(t * (0.9 + h5) + h5 * 40); if (tw5 < 0.25) continue; var gx5 = (i5 + h5) * cl5 + Math.sin(t * 0.35 + i5) * cl5 * 0.2, gl5 = (4 + 9 * hash(i5, 7)) * tw5 / g.px, gy5 = y - (0.18 + 0.62 * hash(i5, 9)) * Math.min(y - bot, len * 0.6); if (gx5 < a || gx5 + gl5 > b) continue; c.moveTo(gx5, gy5); c.lineTo(gx5 + gl5, gy5); } g.paint({ stroke: '#f4fbfb', lw: 'fine', alpha: 0.75 });
+    var wx5 = XS.weather; if (wx5 && wx5.k > 0.05 && (wx5.kind === 'rain' || wx5.kind === 'storm')) { var cr5 = Math.max(0.5, 13 / g.px); c.beginPath(); for (i5 = Math.floor(a / cr5); i5 * cr5 < b; i5++) { var v5 = wx5.t / 0.9 + hash(i5, 5), cy5 = Math.floor(v5), u5 = v5 - cy5, rx5 = (i5 + hash(i5, cy5)) * cr5, rr5 = (1.5 + 6 * u5) / g.px; if (hash(i5 + 3, cy5) > wx5.k * 0.8 || rx5 - rr5 < a || rx5 + rr5 > b) continue; var ry5 = y + K.waveY(rx5, t, o); c.moveTo(rx5 + rr5, ry5); c.ellipse(rx5, ry5, rr5, rr5 * 0.3, 0, 0, TAU); if (u5 < 0.3) { c.moveTo(rx5, ry5); c.lineTo(rx5, ry5 + 5 / g.px); } } g.paint({ stroke: '#f4fbfb', lw: 'fine', alpha: 0.7 }); } raw5.globalAlpha = ga5; }
   if (o.bands) { var n = o.bands, i, d = (y - bot) / (n + 1); for (i = 1; i <= n; i++) g.rect(a, bot, b - a, (y - bot) - d * i - amp, { fill: (o.deep ? tri(o.deep) : tri('waterDeep')).base, alpha: 0.28 }); }
 };
 /* still water body with depth bands and drifting light flecks */
@@ -1659,7 +1664,7 @@ K.tree = function (g, x, y, h, o) {
 };
 K.shrub = function (g, x, y, w, o) { o = O(o); var col = tri(o.color, 'foliageDark'), seed = o.seed || ((x * 7) | 0), i, n = Math.max(2, Math.round(w / 0.5)); if (w * g.px < 3) return; for (i = 0; i < n; i++) g.circle(x + w * (i + 0.5) / n, y + w * 0.18 + hash(i, seed) * w * 0.08, w / n * (0.6 + hash(i, seed + 1) * 0.3), F(i % 2 ? col.base : col.shade, 'hair')); };
 K.grass = function (g, x0, x1, y, o) { o = O(o); var col = tri(o.color, 'grass'), h = o.h || 0.25; g.rect(x0, y - 0.02, x1 - x0, h * 0.4, col.base); if (g.px < 14) return; var c = g.ctx, a = g.visX0(x0), b = g.visX1(x1), i; c.beginPath(); for (i = Math.ceil(a / 0.22); i * 0.22 < b; i++) { var bx = i * 0.22 + hash(i, 4) * 0.1; c.moveTo(bx, y); c.lineTo(bx + (hash(i, 5) - 0.5) * 0.14 + Math.sin(g.t + i) * 0.015, y + h * (0.5 + hash(i, 6) * 0.5)); } g.paint({ stroke: col.shade, lw: 'fine' }); };
-K.cloud = function (g, x, y, w, o) { o = O(o); var col = tri(o.color, 'cloud'), seed = o.seed || ((x * 3) | 0), n = 5, i, c = g.ctx, h = w * 0.22; if (w * g.px < 4) return;
+K.cloud = function (g, x, y, w, o) { o = O(o); if (g.bgPass && XS.rt && XS.rt.S && !o.still) { var far5 = 0.1 + 0.16 * hash((x * 7) | 0, 91), bb5 = XS.rt.S.bounds; x += (XS.rt.cam.x - (bb5.x0 + bb5.x1) / 2) * far5; } var col = tri(o.color, 'cloud'), seed = o.seed || ((x * 3) | 0), n = 5, i, c = g.ctx, h = w * 0.22; if (w * g.px < 4) return;
   function shape(k, dy) { c.beginPath(); for (i = 0; i < n; i++) { var cx = x + w * (i + 0.5) / n, r = h * (0.55 + hash(i, seed) * 0.6) * (1 - Math.abs(i - 2) * 0.15) * k; c.moveTo(cx + r, y + r * 0.3 + dy); c.arc(cx, y + r * 0.3 + dy, r, 0, TAU); } var bx = (w / 2 - h * 0.25) * k, by = h * 0.4 * k; c.moveTo(x + w / 2 + bx, y + h * 0.05 + dy); c.ellipse(x + w / 2, y + h * 0.05 + dy, bx, by, 0, 0, TAU); }
   var al = o.alpha == null ? 0.92 : o.alpha;
   if (XS.style.on && o.shade !== false && w * g.px > 14 && !g.measuring) { /* a watercolour cloud: bare paper left in the sky wash, a grey-blue shadow wash along its base */
@@ -1669,7 +1674,7 @@ K.cloud = function (g, x, y, w, o) { o = O(o); var col = tri(o.color, 'cloud'), 
   shape(1, 0); g.paint({ fill: col.base, alpha: al }); };
 /* waving flag on a staff at (x,y) = top of hoist; w fly, h hoist. o.colors horizontal stripes | o.draw(g,w,h) custom in local 0..w,0..h | o.wind (−1..1 direction) */
 K.flag = function (g, x, y, w, h, o) {
-  o = O(o); var cols = o.colors || [M.red.base], n = 8, i, j, c = g.ctx, t = g.t, dir = o.wind == null ? 1 : (o.wind < 0 ? -1 : 1), amp = h * 0.12 * Math.min(1, Math.abs(o.wind == null ? 1 : o.wind) + 0.3);
+  o = O(o); var cols = o.colors || [M.red.base], n = 8, i, j, c = g.ctx, t = g.t, dir = o.wind == null ? 1 : (o.wind < 0 ? -1 : 1), amp = h * 0.12 * Math.min(1, Math.abs(o.wind == null ? 1 : o.wind) + 0.3) * (0.6 + 0.4 * XS.gust);
   if (o.pole) g.line(x, y, x, y - o.pole, { stroke: tri(o.poleColor, 'timberDark').base, lwWorld: Math.max(0.04, h * 0.05), minLw: 0.8 });
   if (h * g.px < 2) return;
   function wy(u) { return Math.sin(u * 5 - t * 5 + x) * amp * u; }
@@ -2378,7 +2383,7 @@ function figSig(st, co, hpx, f, prop, carry, how, base, upper, t) {
   A[20] = co.cape || co.garment === 'cloak' ? 0.03 * sin(t * 2 + st.seed) * q : 0; A[21] = st.moving ? 0.03 * sin(t * 8) * q : 0; /* a cloak sways; a pigtail swings while its owner walks */
   var shut = P.blink || XS.loop(t + st.seed * 1.37, 3.7) > 0.96, talk = (upper === 'talk' || base === 'talk') && sin(t * 9 + st.seed) > 0;
   var v = (P.kn > 0 ? 1 : 0) | (P.kf > 0 ? 2 : 0) | (P.en > 0 ? 4 : 0) | (P.ef > 0 ? 8 : 0) | (P.two ? 16 : 0) | (shut ? 32 : 0) | (talk ? 64 : 0) | (st.moving ? 128 : 0) | (f > 0 ? 256 : 0) | ((P.propHand | 0) << 9);
-  FSG[1] = (prop && timed(PROP, prop)) || (P.prop2 && timed(PROP, P.prop2)) || (carry && timed(ITEM, carry)) || co._timed || TW < 1 ? t : 0; FSG[0] = v;
+  FSG[1] = (prop && timed(PROP, prop)) || (P.prop2 && timed(PROP, P.prop2)) || (carry && timed(ITEM, carry)) || co._timed || TW < 1 || st._w > 0 ? t : 0; FSG[0] = v;
   FKY[0] = st.costume || DEFAULT_COSTUME; FKY[1] = st.pose || 'stand'; FKY[2] = prop || null; FKY[3] = carry || null; FKY[4] = how; FKY[5] = st.propColor || null; FKY[6] = st.carryColor || null; FKY[7] = P.prop2 || null;
   FKY[8] = co.hat; FKY[9] = co.hatColor; FKY[10] = co.garment; FKY[11] = co.garmentColor; FKY[12] = co.top; FKY[13] = co.bottom; /* scenes change these on a live costume (a helmet at general quarters) */
 }
@@ -2419,6 +2424,7 @@ function liven(P, st, t, base, free, child) {
     else { P.lean += 0.42 * e * smth5((1.9 - w) / 0.5); P.head += 0.16 * e; }                                                                     /* bows */
     return;
   }
+  st._fr = !!free && NOHI5[base] !== 1; if (st._w > 0.01) { if (st._fr) { handTo(P, 1, sx + 0.13, sy + 0.08, st._w, -1); P.head -= 0.04 * st._w; } else { P.head += 0.12 * st._w; } st._hy = P.hy; st._hl = P.lean; if (st._w > 0.5) return; }
   if (!k) return; L = child ? 5.5 : 8 + (st.seed % 7); n = Math.floor(t / L + st.seed * 0.37); w = (t / L + st.seed * 0.37 - n) * L; if (w > 3.4) return;
   e = smth5(w / 0.45) * smth5((3.4 - w) / 0.5); v = hash(st.seed | 0, (n % 997) * 7 + 1);
   if (k === 4) { if (v < 0.2) P.head += 0.16 * e * sin(w * 1.85); return; }
@@ -2979,7 +2985,7 @@ sp._evalPerson = function (p) {
     var a = c.agent; st.x = a.x; st.y = a.y; st.pose = a.pose; st.facing = a.facing; st.u = a.u; st.slope = a.slope; st.moving = a.moving; st.hidden = a.hidden; st.note = a.note; st.frame = null; st.prop = a.prop; st.carry = a.carry;
   }
   if (p.hiddenFn) st.hidden = !!p.hiddenFn(t, this);
-  if (p._hi != null) { var hq = t - p._hi; if (hq >= 0 && hq < 2.5) { st._g = p._hg || (p._hg = { k: 0, q: 0 }); st._g.k = p._hk; st._g.q = hq; } else { p._hi = null; st._g = null; } }
+  if (p._gi != null) { var hq = t - p._gi; if (hq >= 0 && hq < 2.5) { st._g = p._hg || (p._hg = { k: 0, q: 0 }); st._g.k = p._gk; st._g.q = hq; } else { p._gi = null; st._g = null; } }
   /* world position is kept up to date even while hidden (follow camera tracks a hidden person) */
   if (st.frame) { st.frame.toWorld(st.x, st.y, p._w); p.wx = p._w[0]; p.wy = p._w[1]; } else { p.wx = st.x; p.wy = st.y; }
   return !st.hidden;
@@ -3145,6 +3151,7 @@ function agentStep(S, a, dt) {
 }
 
 /* ---------- particles (stateless, closed-form) ---------- */
+XS.gust = 1; /* the wind of the weather button: 1 is the wind of the picture */
 var EK = {
   smoke: { vel: [0, 1.6], spread: 0.35, life: 6, size: 0.45, grow: 3.5, color: '#5b5f6e', alpha: 0.5, wind: 1, gravity: 0 },
   steam: { vel: [0, 2.0], spread: 0.45, life: 2.4, size: 0.25, grow: 3.2, color: '#f6f8f8', alpha: 0.6, wind: 0.5, gravity: 0 },
@@ -3187,7 +3194,7 @@ function strand(c, X, Y, R, a, b) {
   c.closePath();
 }
 function drawWisps(g, e, t, S) {
-  var c = g.ctx, px = g.px, life = e.life, K = 22, j, k, wind = typeof e.wind === 'function' ? e.wind(t) : e.wind, tau = 1.4, ex = e.frame ? 0 : e.x, ey = e.frame ? 0 : e.y, hasOn = !!e.on;
+  var c = g.ctx, px = g.px, life = e.life, K = 22, j, k, wind = (typeof e.wind === 'function' ? e.wind(t) : e.wind) * XS.gust, tau = 1.4, ex = e.frame ? 0 : e.x, ey = e.frame ? 0 : e.y, hasOn = !!e.on;
   if (e.size * px < 0.6) return;
   var ol = WEIGHT_HAIR / px, al = e.alpha;
   for (j = 0; j < e.strands; j++) {
@@ -3216,7 +3223,7 @@ function puff(c, x, y, s, h) {
 var PL = [-0.42, -0.08, 0.62, 0.44, -0.12, 0.58, 0.02, 0.3, 0.66];
 var QX = new Float64Array(400), QY = new Float64Array(400), QS = new Float64Array(400), QA = new Float64Array(400), QH = new Float64Array(400);
 function drawPuffs(g, e, t, S) {
-  var c = g.ctx, n = e.n, life = e.life, i, m = 0, px = g.px, wind = typeof e.wind === 'function' ? e.wind(t) : e.wind, hasOn = !!e.on, ex = e.frame ? 0 : e.x, ey = e.frame ? 0 : e.y, tau = 1.4, a0 = g._a0;
+  var c = g.ctx, n = e.n, life = e.life, i, m = 0, px = g.px, wind = (typeof e.wind === 'function' ? e.wind(t) : e.wind) * XS.gust, hasOn = !!e.on, ex = e.frame ? 0 : e.x, ey = e.frame ? 0 : e.y, tau = 1.4, a0 = g._a0;
   if (!e.shade) e.shade = XS.col.mix(e.color, '#1c2340', 0.2);
   var fa = clamp(0.6 + e.alpha * 0.8, 0.7, 1);   /* near-opaque: the outline carries the shape, not translucency */
   for (i = n - 1; i >= 0 && m < 400; i--) {   /* oldest (highest, biggest) first: newer puffs overlap them */
@@ -3248,7 +3255,7 @@ function drawEmitter(g, e, t, S) {
   if (e.style === 'puff' && !e.streak && !e.ring && !e.color2) { if (e.size * (1 + Math.max(0, e.grow)) * g.px < 0.5) return; return drawPuffs(g, e, t, S); }
   var c = g.ctx, n = e.n, life = e.life, i, px = g.px, sizePx = e.size * (1 + Math.max(0, e.grow)) * px;
   if (sizePx < 0.5 && !e.streak) return; if (e.streak && px < 4) return;
-  var step = sizePx < 1.6 && n > 12 ? 2 : 1, wind = typeof e.wind === 'function' ? e.wind(t) : e.wind, hist = e.hist, hn = hist.length, hasOn = !!e.on, lastA = -1;
+  var step = sizePx < 1.6 && n > 12 ? 2 : 1, wind = (typeof e.wind === 'function' ? e.wind(t) : e.wind) * XS.gust, hist = e.hist, hn = hist.length, hasOn = !!e.on, lastA = -1;
   var ex = e.frame ? 0 : e.x, ey = e.frame ? 0 : e.y, tau = 1.4;
   c.fillStyle = e.color; c.strokeStyle = e.color; if (e.streak || e.ring) c.lineWidth = Math.max(e.size, 0.8 / px);
   for (i = 0; i < n; i += step) {
@@ -3264,6 +3271,7 @@ function drawEmitter(g, e, t, S) {
     if (s * px < 0.35 && !e.streak) continue;
     a = Math.round(a * 16) / 16; if (a <= 0) continue; if (a !== lastA) { c.globalAlpha = a; lastA = a; }
     if (e.color2) c.fillStyle = u < 0.35 ? e.color : u < 0.7 ? XS.col.mix(e.color, e.color2, 0.5) : e.color2;
+    if (e.kind === 'spark') { c.strokeStyle = u < 0.2 ? '#fff6cf' : u < 0.5 ? '#ffd24a' : u < 0.78 ? '#f58a2c' : '#c9401f'; }
     if (e.streak) { var vx = e.vx + h1 * 2 * e.spread, vy = e.vy + h2 * 2 * e.spread + e.gravity * age, vl = Math.hypot(vx, vy) || 1, sl = Math.max(e.streak * vl, 1.5 / px); c.beginPath(); c.moveTo(x, y); c.lineTo(x - vx / vl * sl, y - vy / vl * sl); c.stroke(); }
     else if (e.ring) { c.beginPath(); c.arc(x, y, s, 0, TAU); c.stroke(); }
     else { c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); }
@@ -3603,6 +3611,7 @@ function startJob(S, x, y, px, lo) {
   nxt.setup(x - w / 2 / px, y + h / 2 / px, w, h, px, scale); job = new Job(nxt, S); job.tx = x; job.ty = y; job.tpx = px;
 }
 function covers(c, x, y, px, slack) { var hw = rt.W / 2 / px * slack, hh = rt.H / 2 / px * slack; return c.wx0 <= x - hw && c.wx0 + c.w / c.px >= x + hw && c.wy1 >= y + hh && c.wy1 - c.h / c.px <= y - hh; }
+rt.scan = function (S, px) { var b = S.bounds, c = new Cache(); c.setup(b.x0, b.y1, (b.x1 - b.x0) * px, (b.y1 - b.y0) * px, px, 1); return { c: c, job: new Job(c, S) }; };
 var lastPx = 0;
 function manageJobs(S, budget) {
   var tx = cam.tx, ty = cam.ty, tpx = cam.tpx, zooming = cam.moving && Math.abs(cam.px / (lastPx || cam.px) - 1) > 1e-4; lastPx = cam.px;
@@ -3874,7 +3883,7 @@ function drawBackground(S, c, dt, ox, oy, bakeGrain) {
   var dpr = rt.dpr, W = rt.W, H = rt.H, DW = Math.round(W * dpr), DH = Math.round(H * dpr), lw = Math.ceil(DW / BGQ), lh = Math.ceil(DH / BGQ), i;
   var rest = !cam.moving && !rt._bgFresh; rt._bgFresh = false;
   /* r6: the kept canvas is opaque (a plain copy, no blending; the `copy` operator measured slower); when nothing is painted under the static layers it also holds the `back` layer, which then needs no blit of its own */
-  var sig = bakeGrain && rt._bakeBack !== false && !(XS.day && XS.day.active(S)) ? layerSig() : -1;
+  var sig = bakeGrain && rt._bakeBack !== false && !(XS.day && XS.day.active(S)) && !(XS.weather && XS.weather.k > 0) ? layerSig() : -1;
   if (rest && bgS.ok && bgS.S === S && bgS.x === cam.x && bgS.y === cam.y && bgS.px === cam.px && bgS.grain === bakeGrain && bgS.sig === sig && bgC.width === DW && bgC.height === DH && ++bgS.age < 10) { c.drawImage(bgC, 0, 0); rt._backDone = sig >= 0; rt._bgBaked = true; return bgS.grain; }
   if (!bgL) { bgL = document.createElement('canvas'); bgC = document.createElement('canvas'); }
   var T = c, pq = rt._profP, pq0 = pq ? performance.now() : 0; function bm(k) { if (!pq) return; flushC(T); if (bgL.width) flushC(bgL.getContext('2d')); var n = performance.now(); pq[k] = (pq[k] || 0) + n - pq0; pq0 = n; } bgS.ok = false;
@@ -3961,17 +3970,19 @@ function render(dt) {
   /* style pass: one streaky granulation over the background wash and everything painted under the plate (sea, far ships): paper shows through */
   if (XS.style.on && XS.style.grain > 0 && !grainDone) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = S.def.grain == null ? 1 : S.def.grain; c.fillStyle = XS.texPattern(c, 'grain', ox * dpr, oy * dpr); c.fillRect(0, 0, W * dpr, H * dpr); c.globalAlpha = 1; }
   /* s3: night (play/daytime.js): the background is darkened first, the drawing goes on a sheet of its own, is darkened there and laid over it */
-  var c0 = c; if (dark) { XS.day.back(S, c, dt); c = rt.ctx = XS.day.begin(); }
+  var c0 = c; if (dark) XS.day.back(S, c, dt); if (XS.weather && XS.weather.k > 0) { XS.weather.back(S, c, dt); mark('weather'); } if (dark) c = rt.ctx = XS.day.begin();
   mark('grain'); if (!rt._backDone) blit(c, 0); mark('blit');
   g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'mid', S.t, dt); mark('mid');
   blit(c, 1); mark('blit'); if (rt.figHook) { g.begin(c, cam.px, ox, oy, dpr, S.t, dt); rt.figHook(g, S); }
   g.begin(c, cam.px, ox, oy, dpr, S.t, dt); drawBand(S, 'fx', S.t, dt); mark('fx'); if (dark) { c = rt.ctx = c0; XS.day.end(S, c, dt); }
+  if (XS.light) XS.light.draw(S, c, dt); if (XS.weather && XS.weather.k > 0) { XS.weather.front(S, c, dt); mark('weather'); } if (XS.fx && XS.fx.on) XS.fx.draw(S, c, dt);
   if (XS.style.on && XS.style.sheet !== false) drawSheetEdge(S, c); mark('sheet');
-  layoutHotspots(S); drawOverlay(S); mark('labels');
+  if (!rt._nopins) { layoutHotspots(S); drawOverlay(S); } mark('labels');
   rt.frameMs = performance.now() - t0; rt._ema = (rt._ema || 0) * 0.9 + (rt.frameMs + (rt.stats.job || 0)) * 0.1;
   if (rt.sync) { manageJobs(S, 1e9); } else manageJobs(S, cam.moving ? 5 : 12);
 }
 rt.render = render;
+rt.ready = function () { return cur.valid && !cur.lo && !job && (!baseJob || baseJob.done) && !cam.moving; };
 /* render with fully fresh static caches (dev / screenshots) */
 rt.renderSync = function () { var S = rt.S; if (!S) return; rt._bgFresh = true; rt._noSpr = !rt._sprShot; try { renderSync0(S); } finally { rt._noSpr = false; } };
 function renderSync0(S) { if (baseJob && !baseJob.done) baseJob.run(1e9); viewWorld(cam, view); cur.valid = false; job = null; manageJobs(S, 1e9); render(0); };
@@ -4101,8 +4112,9 @@ function loop(now) {
   raf = requestAnimationFrame(loop); if (rt.saver && now - last < (rt.idle ? 110 : 38)) return; /* s1: battery saver: about 24 pictures a second, 9 when nobody has touched the page for a while */
   var rdt = (now - last) / 1000 || 0, dt = Math.min(0.1, rdt); last = now; var S = rt.S; if (!S || document.hidden) return;
   if (baseJob && !baseJob.done) { baseJob.run(14); if (rt.ui.onProgress) rt.ui.onProgress(baseJob.done ? 1 : 0.5); }
-  var sdt = rt.hold ? 0 : dt * rt.speed; if (sdt > 0) { var n = Math.max(1, Math.ceil(sdt / 0.05)); for (var i = 0; i < n; i++) S.step(sdt / n); } else S.dt = 0;
-  updateCam(dt); render(sdt); autoQuality(rdt);
+  var sp5 = rt._sp == null ? 1 : rt._sp; sp5 += (rt.speed - sp5) * Math.min(1, 1 - Math.exp(-dt * (rt.speed > sp5 ? 5 : 4.4))); if (Math.abs(sp5 - rt.speed) < 0.02) sp5 = rt.speed; rt._sp = sp5;
+  var sdt = rt.hold ? 0 : dt * sp5; if (sdt > 0) { var n = Math.max(1, Math.ceil(sdt / 0.05)); for (var i = 0; i < n; i++) S.step(sdt / n); } else S.dt = 0;
+  updateCam(dt); var sh5 = rt._shake; if (sh5 && sh5.a > 0.3) { sh5.a *= Math.exp(-dt * 4.2); sh5.t += dt * 34; var cx5 = cam.x, cy5 = cam.y; cam.x += Math.sin(sh5.t * 1.7) * sh5.a / cam.px; cam.y += Math.cos(sh5.t * 2.3) * sh5.a / cam.px; render(sdt); cam.x = cx5; cam.y = cy5; } else render(sdt); autoQuality(rdt);
   rt.stats.frame++; if (rt.ui.onFrame) rt.ui.onFrame(S, dt);
 }
 /* r6: resolution guard for slow machines. The canvas is drawn at min(devicePixelRatio, 2). If frames stay slower than ~30 per second for two
@@ -4116,6 +4128,7 @@ function autoQuality(dt) {
   /* m9: touch devices decide after 1.2 s, and a frame slower than 55 ms goes straight to 1x (two seconds per step was a long stutter on a slow phone) */
   if (avg > 0.034) { rt.dprCap = Math.max(1, (rt.dpr > 1.5 && !(rt.touch && avg > 0.055) ? 1.5 : 1)); aq.wait = 20; rt._dprLowered = (rt._dprLowered || 0) + 1; if (rt.touch) rt._dprSession = rt.dprCap; /* m9: a phone that had to step down starts the next scene there */ rt.resize(); }
 }
+rt.shake = function (a) { if (rt.calm) return; var q = rt._shake || (rt._shake = { a: 0, t: 0 }); q.a = Math.min(14, Math.max(q.a, a)); };
 rt.start = function () { if (rt.running) return; rt.running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
 rt.stop = function () { rt.running = false; cancelAnimationFrame(raf); };
 rt.resize = function () {
@@ -4217,11 +4230,11 @@ function clickAt(x, y, touch) {
   if (tt) { tt.used++; try { tt.tap(rt.S, cam.x + (x - rt.W / 2) / cam.px, cam.y - (y - rt.H / 2) / cam.px); } catch (e) { rt.S._err({ name: 'touch:' + tt.id, band: 'touch' }, e); } return true; }
   if (h) { rt.openSpot(h === rt.openHotspot ? null : h); return true; }
   p = p || pickPerson(x, y, touch ? 12 : 0); if (p) { rt.greet(p); rt.setFollow(p === rt.follow ? null : p); return true; }
-  if (rt.openHotspot) rt.openSpot(null); return false;
+  if (rt.openHotspot) rt.openSpot(null); if (XS.weather && XS.weather.tap(cam.x + (x - rt.W / 2) / cam.px, cam.y - (y - rt.H / 2) / cam.px)) return true; return false;
 }
 rt.pickPerson = pickPerson;
 /* v5: whoever is tapped answers: a wave, a nod, a laugh, a start, a salute (soldiers), a bow */
-rt.greet = function (p) { if (!p || !rt.S) return; var n = p._hn = (p._hn || 0) + 1, o = p.o || {}, b = String(p.st.pose || ''), ho = /Himeji|himeji|kaifeng|su_|jp_|cn_/.test(rt.S.id + ' ' + (typeof o.costume === 'string' ? o.costume : '')); p._hk = /^(guard|attention|march)/.test(b) ? 4 : ho && n % 2 ? 5 : [0, 2, 1, 3][(XS.strHash(p.name || '') + n) % 4]; p._hi = rt.S.t; if (rt.ui.onGreet) rt.ui.onGreet(p, p._hk); };
+rt.greet = function (p) { if (!p || !rt.S) return; var n = p._hn = (p._hn || 0) + 1, o = p.o || {}, b = String(p.st.pose || ''), ho = /Himeji|himeji|kaifeng|su_|jp_|cn_/.test(rt.S.id + ' ' + (typeof o.costume === 'string' ? o.costume : '')); p._gk = /^(guard|attention|march)/.test(b) ? 4 : ho && n % 2 ? 5 : [0, 2, 1, 3][(XS.strHash(p.name || '') + n) % 4]; p._gi = rt.S.t; if (rt.ui.onGreet) rt.ui.onGreet(p, p._gk); };
 
 /* ---------- dev API ---------- */
 /* person lookup for --follow (r3): exact name, then 'story:actorKey' / story actor names, then name substring (story actors first), then role substring */

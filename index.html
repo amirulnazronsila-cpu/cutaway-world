@@ -789,6 +789,21 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
 #xs-end .xs-btn:last-of-type{background:var(--rust);border-color:#6e2418;color:#fff9e8}
 @keyframes xs-up{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#xs-end{animation:none}.hm-hero img,.hm-th{transition:none}}
+
+/* ---------- 5.1: the bar of the day has a second row, the weather ---------- */
+#xs-day{flex-direction:column;align-items:stretch;height:auto;padding:5px 4px 3px;gap:0}
+.xs-day-r{display:flex;align-items:center;gap:2px;height:56px}
+#xs-wx{display:flex;gap:5px;padding:2px 4px 1px;overflow-x:auto;scrollbar-width:none}
+#xs-wx::-webkit-scrollbar{display:none}
+#xs-day #xs-wx .xs-wx-b{flex:1 1 0;min-width:58px;width:auto;height:44px;flex-direction:row;gap:5px;padding:0 7px;border:1.4px solid var(--line2);border-radius:4px 8px 5px 9px/8px 4px 9px 5px;font-family:var(--f-text);font-size:15.5px;white-space:nowrap;background:rgba(var(--c2),.55)}
+#xs-day #xs-wx .xs-wx-b svg{width:20px;height:20px;color:var(--rust);flex:none}
+#xs-day #xs-wx .xs-wx-b[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}#xs-day #xs-wx .xs-wx-b[aria-pressed="true"] svg{color:#f0c98a}
+#xs-day-0[hidden]{display:none!important}
+#xs-day.xs-chip{background:rgba(var(--c1),.96)}
+@media (max-width:640px){#xs-day #xs-wx .xs-wx-b{flex-direction:column;gap:1px;height:50px;font-size:14px;padding:3px 2px 2px;min-width:54px}}
+@media (max-height:500px) and (min-width:641px){#xs-day #xs-wx .xs-wx-b{height:38px}.xs-day-r{height:50px}}
+#xs-pen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+
 </style>
 
 <main id="xs-gallery">
@@ -880,10 +895,14 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
   </div>
 
   <div id="xs-day" class="xs-chip" hidden>
+    <div id="xs-wx" role="group" aria-label="Weather"></div>
+    <div class="xs-day-r">
     <button id="xs-day-play" type="button" title="Let the day pass" aria-label="Let the day pass"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="xs-day-ico" d="M4 2.500l9 5.500-9 5.500z"/></svg></button>
     <div class="xs-day-mid"><div class="xs-day-top"><span id="xs-day-label"></span><span id="xs-day-tip"></span></div>
       <div id="xs-day-track" role="slider" tabindex="0" aria-label="Hour of the day" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12"><span></span><i id="xs-day-own"></i><b id="xs-day-knob"></b></div></div>
-    <button id="xs-day-x" type="button" title="Back to the hour of the picture" aria-label="Back to the hour of the picture">×</button>
+    <button id="xs-day-0" type="button" title="Back to the hour of the picture" aria-label="Back to the hour of the picture" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v4h4M3.500 7A5.500 5.500 0 1 1 3 10.500"/></svg></button>
+    <button id="xs-day-x" type="button" title="Close" aria-label="Close">×</button>
+    </div>
   </div>
 
   <aside id="xs-game" class="xs-cardbox" hidden aria-live="polite"></aside>
@@ -950,6 +969,7 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
     <div class="xs-set-r"><b>Sound</b><div class="xs-sw" role="group" data-set="snd"><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div></div>
     <div class="xs-set-r"><b>Colours of the pages</b><div class="xs-sw" role="group" data-set="night"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Day</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">Night</button></div><small>Night colours are dark and easy on the eyes. Automatic does what your phone does.</small></div>
     <div class="xs-set-r"><b>Battery saver</b><div class="xs-sw" role="group" data-set="saver"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div><small id="xs-set-bat">Calmer movement and a slightly softer picture. Automatic switches it on when the battery falls below a quarter.</small></div>
+    <div class="xs-set-r"><b>Drawn by a pen</b><div class="xs-sw" role="group" data-set="pen"><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div><small>A picture that you open for the first time draws itself in two seconds. Tap to skip it.</small></div>
     <div class="xs-set-r"><b>Picture quality</b><div class="xs-sw" role="group" data-set="quality"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="high" aria-pressed="false">Sharpest</button><button class="xs-btn" type="button" data-v="light" aria-pressed="false">Light</button></div><small id="xs-set-fps">Automatic lowers the sharpness by itself when the pictures get slow. Light is best for older phones.</small></div>
     <div class="xs-set-r" id="xs-set-turn"><b>Screen</b><div class="xs-sw" role="group" data-set="side"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Follows the phone</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">Sideways</button></div><small>Sideways works even when the rotation lock of your phone is on.</small></div>
     <div class="xs-set-r"><b>Automatic tour</b><div class="xs-sw" role="group" data-set="tour"><button class="xs-btn" type="button" data-v="one" aria-pressed="false">This picture</button><button class="xs-btn" type="button" data-v="all" aria-pressed="false">All pictures</button></div><small>Open a picture, press Tour and then Auto. With all pictures it shows one scene after the other, with a show in between: good for a television.</small></div>
@@ -963,6 +983,9 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
 <script src="engine.js"></script>
 <script src="scenes/manifest.js"></script>
 <script src="play/daytime.js"></script>
+<script src="play/weather.js"></script>
+<script src="play/light.js"></script>
+<script src="play/pen.js"></script>
 <script src="play/find.js"></script>
 <script src="play/game.js"></script>
 <script src="play/quizdata.js"></script>
@@ -979,7 +1002,7 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
 <script src="play/version.js"></script>
 <script src="play/comfort.js"></script>
 <script src="play/atlas.js"></script>
-<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.day.init(); XS.comfort.init(); XS.more.init(); XS.home.init();</script>
+<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.day.init(); XS.weather.init(); XS.pen.init(); XS.comfort.init(); XS.more.init(); XS.home.init();</script>
 <script src="app.js"></script>
 <script>/* the name of the place ends where the buttons begin, in every window and both languages */ (function () { var tl = document.querySelector('.xs-tl'), tr = document.querySelector('.xs-tr'); function fit() { if (!tl.offsetParent && !tl.getClientRects().length) return; tl.style.maxWidth = ''; var a = XS.box(tl), m = 1e9; Array.prototype.forEach.call(tr.children, function (e) { var r = XS.box(e); if (r.width && r.top < a.bottom && r.bottom > a.top && r.left > a.left) m = Math.min(m, r.left); }); if (m < 1e9 && a.right > m - 8) tl.style.maxWidth = Math.max(60, m - a.left - 8) + 'px'; } if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(tr); ro.observe(document.getElementById('xs-title')); Array.prototype.forEach.call(tr.children, function (e) { ro.observe(e); }); } window.addEventListener('resize', fit); })();</script>
 
