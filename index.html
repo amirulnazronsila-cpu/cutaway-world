@@ -651,6 +651,144 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
 #xs-toast{position:fixed;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);z-index:36;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:8px 18px 8px 10px;border:1.5px solid var(--ink);border-radius:6px 10px 7px 11px;background:var(--card);color:var(--ink);box-shadow:0 10px 26px -8px rgba(20,12,8,.6);cursor:pointer;text-align:left;animation:xs-to .35s ease-out}
 #xs-toast canvas{width:78px;height:78px;flex:none}#xs-toast b{display:block;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.05}#xs-toast small{display:block;margin-top:2px;font-family:var(--f-text);font-size:17px;line-height:1.15;color:var(--ink2)}
 @keyframes xs-to{from{opacity:0;transform:translate(-50%,-16px)}}@media (prefers-reduced-motion:reduce){#xs-toast{animation:none}}
+
+/* ---------- version 5: the home page (play/home.js) ---------- */
+.hm{gap:26px!important}
+.xs-mast{flex-wrap:nowrap;align-items:flex-start;padding-bottom:18px;margin-bottom:22px;gap:16px}
+.xs-mast-l{flex:1 1 auto}
+.xs-mast h1{font-size:clamp(34px,6.4vw,76px);margin:0 0 8px}
+.xs-mast p{font-size:18px;max-width:64ch}
+.xs-mast .xs-key{font-size:17px;margin-bottom:4px}
+.xs-mast-tb{display:none}
+.xs-mast-b{flex-wrap:nowrap;gap:8px}
+.xs-mast .xs-lang .xs-btn{padding:0 13px;min-width:46px;justify-content:center}
+.hm-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.hm-hero{position:relative;display:block;min-height:250px;border:1.5px solid var(--ink);border-radius:4px 12px 5px 14px/12px 4px 14px 5px;overflow:hidden;color:#fff9e8;text-decoration:none;background:var(--wash);box-shadow:2px 6px 16px -6px rgba(58,42,32,.45)}
+.hm-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;transition:transform .5s ease}
+.hm-hero:hover img{transform:scale(1.025)}
+.hm-hero-t{position:absolute;left:0;right:0;bottom:0;padding:54px 18px 15px;background:linear-gradient(to top,rgba(40,27,20,.9),rgba(40,27,20,.72) 52%,rgba(40,27,20,0))}
+.hm-hero small{font-family:var(--f-text);font-size:17px;color:#f3d9a0}
+.hm-hero h2{margin:0 0 3px;font-family:var(--f-display);font-weight:400;font-size:clamp(27px,3.5vw,40px);line-height:1.02;text-wrap:balance}
+.hm-hero-i{display:flex;flex-wrap:wrap;gap:0 16px;font-family:var(--f-text);font-size:17px;line-height:1.35;color:#efe2c8}
+.hm-bar{display:block;height:5px;border-radius:3px;background:rgba(255,249,232,.32);overflow:hidden}
+.hm-hero .hm-bar{margin-top:9px}
+.hm-bar b{display:block;height:100%;background:#e2a93f;border-radius:3px}
+.hm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hm-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:78px;padding:9px 4px 8px;border:1.5px solid var(--ink);border-radius:3px 9px 4px 10px/9px 3px 10px 4px;background:rgba(var(--c2),.62);cursor:pointer;text-align:center;-webkit-tap-highlight-color:rgba(164,73,47,.12)}
+.hm-tile:hover{background:rgba(var(--c2),1)}
+.hm-tile:active{transform:translateY(1px)}
+.hm-tile svg{width:25px;height:25px;color:var(--rust);flex:none}
+.hm-tile b{font-family:var(--f-text);font-weight:400;font-size:16.500px;line-height:1.05;overflow-wrap:anywhere}
+.hm-tile i{font-style:normal;font-family:var(--f-text);font-size:14px;line-height:1;color:var(--muted)}
+.hm-pass{border:1.5px solid var(--ink);border-radius:3px 8px 4px 9px/8px 3px 9px 4px;background:rgba(var(--c2),.5)}
+.hm-pass summary,.hm-how summary{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-height:50px;padding:8px 14px;cursor:pointer;list-style:none;font-family:var(--f-text)}
+.hm-pass summary::-webkit-details-marker,.hm-how summary::-webkit-details-marker{display:none}
+.hm-pass summary::after,.hm-how summary::after{content:"";width:9px;height:9px;margin:0 4px 4px auto;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);transition:transform .2s}
+.hm-pass[open] summary::after,.hm-how[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.hm-pass summary svg{width:22px;height:22px;color:var(--rust)}
+.hm-pass summary b,.hm-how summary{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1}
+.hm-pass-n{display:flex;flex-wrap:wrap;gap:0 16px;font-size:17px;color:var(--ink)}
+.hm-pass-n i{font-style:normal;color:var(--muted)}
+.hm-pass .hm-pass-in{border:0;margin:0;padding:4px 14px 14px;background:none;box-shadow:none;transform:none}
+.hm-pass .hm-pass-in .xs-pass-h{display:none}
+.hm-tools{display:flex;gap:9px;align-items:stretch}
+.hm-qw{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;height:48px;padding:0 12px;border:1.5px solid var(--ink);border-radius:4px 9px 5px 8px/8px 5px 9px 4px;background:rgba(var(--c2),.85)}
+.hm-qw svg{width:21px;height:21px;flex:none;color:var(--ink2)}
+.hm-qw:focus-within{outline:2px solid var(--rust);outline-offset:1px}
+.hm-q{flex:1 1 auto;min-width:0;height:100%;border:0;background:none;outline:0;font-family:var(--f-text);font-size:19px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.hm-q::placeholder{color:var(--muted);opacity:1}
+.hm-sort{height:48px;max-width:46%;padding:0 30px 0 12px;border:1.5px solid var(--ink);border-radius:5px 8px 4px 9px/8px 4px 9px 5px;background:rgba(var(--c2),.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237d6a58' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center;font-family:var(--f-text);font-size:18px;color:var(--ink);-webkit-appearance:none;appearance:none;cursor:pointer}
+.hm-ib{flex:none;width:48px;height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:5px 8px 6px 7px/8px 5px 7px 6px;background:rgba(var(--c2),.7);cursor:pointer}
+.hm-ib svg{width:22px;height:22px}
+.hm-chips{display:flex;gap:8px;margin:12px calc(-18px - var(--sr)) 0 calc(-18px - var(--sl));padding:2px calc(18px + var(--sr)) 6px calc(18px + var(--sl));overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hm-chips::-webkit-scrollbar{display:none}
+.hm-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 15px;border:1.5px solid var(--line2);border-radius:21px;background:rgba(var(--c2),.55);font-family:var(--f-text);font-size:17px;color:var(--ink);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.hm-chip svg{width:17px;height:17px;color:var(--rust)}
+.hm-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.hm-n{margin:8px 0 0;font-family:var(--f-text);font-size:17px;color:var(--muted)}
+.hm-n:empty{display:none}
+.hm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:22px 18px;margin-top:16px}
+.hm-cards.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:30px 26px}
+.hm-card{display:block;color:var(--ink);text-decoration:none;min-width:0;-webkit-tap-highlight-color:rgba(164,73,47,.12)}
+.hm-th{position:relative;aspect-ratio:16/11;padding:5px;background:var(--print);border:1px solid var(--line);box-shadow:0 1px 1px rgba(58,42,32,.18),2px 4px 10px -4px rgba(58,42,32,.4);transition:transform .18s ease,box-shadow .18s ease}
+.hm-card:hover .hm-th{transform:translateY(-3px);box-shadow:0 1px 1px rgba(58,42,32,.18),3px 10px 18px -6px rgba(58,42,32,.45)}
+.hm-th img{display:block;width:100%;height:100%;object-fit:cover}
+.hm-th .hm-bar{position:absolute;left:5px;right:5px;bottom:5px;border-radius:0;background:rgba(40,27,20,.5)}
+.hm-heart{position:absolute;right:0;top:0;width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.hm-heart::before{content:"";position:absolute;inset:8px;border-radius:50%;background:rgba(var(--c2),.88);border:1px solid rgba(58,42,32,.45)}
+.hm-heart svg{position:relative;width:16px;height:16px}
+.hm-heart.on{color:#b5432f}
+.hm-new{position:absolute;left:-3px;top:9px;padding:1px 9px 2px;background:var(--rust);color:#fff9e8;font-family:var(--f-text);font-size:15px;border-radius:2px 6px 6px 2px}
+.hm-tx{padding:8px 2px 0}
+.hm-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.05;text-wrap:balance;overflow-wrap:break-word}
+.hm-sub{margin:3px 0 0;font-family:var(--f-text);font-size:16px;line-height:1.15;color:var(--muted)}
+.hm-blurb{margin:6px 0 0;font-size:16.500px;line-height:1.36;color:var(--ink2)}
+.hm-none{grid-column:1/-1;padding:22px 4px 30px;text-align:center;font-family:var(--f-text);font-size:19px;color:var(--ink2)}
+.hm-none .xs-btn{border:1.5px solid var(--ink);padding:0 18px;min-height:46px}
+.hm-how{border-top:1.5px solid var(--line)}
+.hm-how summary{padding-left:2px}
+.hm-how .xs-how{transform:none;margin:6px 0 18px;max-width:560px}
+:root[data-night="1"] .hm-heart::before{border-color:rgba(255,240,210,.3)}
+@media (max-width:900px){.hm-top{grid-template-columns:1fr}.hm-hero{min-height:230px}}
+@media (min-width:660px) and (max-height:520px){.hm-top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}.hm-hero{min-height:170px}}
+@media (max-width:640px){
+  #xs-gallery{padding-top:calc(14px + var(--st))}
+  .hm{gap:20px!important}
+  .xs-mast{padding-bottom:14px;margin-bottom:16px;gap:10px;align-items:center}
+  .xs-mast .xs-key,.xs-mast p{display:none}
+  .xs-mast h1{font-size:clamp(25px,8.200vw,36px);margin:0;white-space:nowrap}
+  .xs-mast .xs-lang .xs-btn{min-width:44px;padding:0 9px}
+  #xs-btn-set2{width:46px;padding:0;justify-content:center}#xs-btn-set2 span{display:none}
+  .hm-hero{min-height:212px}
+  .hm-tiles{gap:8px}.hm-tile{min-height:74px;padding:8px 2px 7px}.hm-tile b{font-size:15.500px}
+  .hm-pass summary{gap:4px 10px;padding:8px 12px}.hm-pass-n{order:3;flex:1 1 100%;font-size:16px;gap:0 14px;padding-bottom:3px}
+  .hm-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+  .hm-cards.big{grid-template-columns:1fr}
+  .hm-card h3{font-size:19.500px}
+  .hm-sort{width:48px;padding:0;color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%23b0643a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v14M3.500 14.500 7 18l3.500-3.500M15 18V4M11.500 7.500 15 4l3.500 3.500'/%3E%3C/svg%3E");background-position:center}
+  .hm-sort option{color:#3a2a20}
+}
+@media (max-width:350px){.xs-mast h1{font-size:23px}.hm-tile b{font-size:14px}}
+
+/* ---------- version 5: fewer buttons at the bottom of a phone (play/more.js) ---------- */
+#xs-btn-more{display:none}
+#xs-more{padding:16px 16px 16px;left:50%;bottom:86px;transform:translateX(-50%);width:min(420px,calc(100% - 24px))}
+.xs-mo-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+.xs-mo-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:8px 2px;border:1.5px solid var(--line2);border-radius:3px 9px 4px 10px/9px 3px 10px 4px;background:rgba(var(--c2),.6);font-family:var(--f-text);font-size:15.500px;line-height:1.05;color:var(--ink);cursor:pointer;text-align:center}
+.xs-mo-g button svg{width:23px;height:23px;color:var(--rust);flex:none}
+.xs-mo-g button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}.xs-mo-g button[aria-pressed="true"] svg{color:#f0c98a}
+@media (max-width:640px){
+  #xs-btn-more{display:inline-flex}
+  .xs-tr>#xs-btn-labels,.xs-tr>#xs-btn-set,.xs-tr .xs-seg #xs-sp-4{display:none!important}
+  .xs-tr>.xs-seg{flex:1 1 0;min-width:44px}
+  .xs-tr>*{flex:1 1 0}
+  .xs-tr>.xs-acts{order:2}.xs-tr>#xs-btn-find{order:1}.xs-tr>#xs-btn-tour{order:3}.xs-tr>.xs-seg{order:4}.xs-tr>#xs-btn-more{order:5}
+  .xs-tr .xs-btn .xs-lbl{font-family:var(--f-text);font-size:15px;letter-spacing:0}
+  .xs-tr .xs-btn svg{width:20px;height:20px}
+  .xs-tr .xs-btn{height:56px}
+  .xs-tr .xs-seg #xs-sp-0{flex-direction:column}
+  .xs-edge #xs-btn-turn{display:none!important}
+  #xs-more{left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(76px + var(--sb));width:auto;transform:none;padding:20px 14px 14px;z-index:4;border-radius:12px 14px 4px 5px/14px 12px 5px 4px}
+  .xs-title-small{font-size:17px!important}
+}
+/* the same fewer buttons on a phone held sideways */
+@media (max-height:500px) and (min-width:641px) and (max-width:1000px){
+  #xs-btn-more{display:inline-flex}
+  .xs-tr>#xs-btn-labels,.xs-tr>#xs-btn-set,.xs-tr .xs-seg #xs-sp-4,.xs-tr .xs-seg #xs-sp-1{display:none!important}
+  #xs-more{left:auto;right:calc(12px + var(--sr));top:calc(62px + var(--st));bottom:auto;transform:none;width:min(420px,60%);z-index:5}
+  #xs-viewer #xs-end{bottom:calc(14px + var(--sb))}
+}
+.xs-bk{flex-wrap:wrap}
+#xs-bk-in{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+#xs-bk-t{width:100%;padding:8px 10px;border:1.5px solid var(--line2);border-radius:5px;background:rgba(var(--c2),.8);color:var(--ink);font-family:var(--f-mono);font-size:16px;resize:vertical}
+
+/* ---------- version 5: the end of a show ---------- */
+#xs-end{position:absolute;left:50%;bottom:calc(92px + var(--sb));transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;width:max-content;max-width:calc(100% - 24px);padding:10px 14px;animation:xs-up .35s ease both}
+#xs-end span{font-family:var(--f-display);font-size:20px;line-height:1.05;margin:0 6px 0 2px}
+#xs-end .xs-btn{background:var(--paper,#fbf5e6);color:var(--ink);border:1.5px solid var(--ink);min-height:44px;padding:0 14px}
+#xs-end .xs-btn:last-of-type{background:var(--rust);border-color:#6e2418;color:#fff9e8}
+@keyframes xs-up{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#xs-end{animation:none}.hm-hero img,.hm-th{transition:none}}
 </style>
 
 <main id="xs-gallery">
@@ -662,7 +800,7 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
         <p><span id="xs-count-word">Thirty</span> machines and buildings sliced open at true scale, with their crews at work. Pan, zoom right in, follow a person, pull a lever.</p>
       </div>
       <div class="xs-mast-r">
-      <div class="xs-mast-b"><div class="xs-lang" role="group" aria-label="Language: Bahasa Melayu or English"><button class="xs-btn" type="button" data-lang="ms" lang="ms" aria-pressed="true">Bahasa Melayu</button><button class="xs-btn" type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div><button id="xs-btn-set2" class="xs-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.500h6M12 4.500h2M2 11.500h2M8 11.500h6"/><circle cx="10" cy="4.500" r="1.900"/><circle cx="6" cy="11.500" r="1.900"/></svg><span>Settings</span></button></div>
+      <div class="xs-mast-b"><div class="xs-lang" role="group" aria-label="Language: Bahasa Melayu or English"><button class="xs-btn" type="button" data-lang="ms" lang="ms" aria-pressed="true" title="Bahasa Melayu">BM</button><button class="xs-btn" type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button></div><button id="xs-btn-set2" class="xs-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.500h6M12 4.500h2M2 11.500h2M8 11.500h6"/><circle cx="10" cy="4.500" r="1.900"/><circle cx="6" cy="11.500" r="1.900"/></svg><span>Settings</span></button></div>
       <dl class="xs-mast-tb" aria-label="Portfolio details">
         <div><dt>Scenes</dt><dd id="xs-count">30</dd></div><div><dt>Scale</dt><dd>True, in metres</dd></div>
         <div><dt>Drawn</dt><dd>Pen, ink &amp; watercolour</dd></div><div><dt>People</dt><dd>Thousands, all busy</dd></div>
@@ -702,6 +840,7 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
       <button id="xs-sp-1" class="xs-btn xs-chip" type="button" aria-pressed="true" aria-label="Normal speed">1×</button>
       <button id="xs-sp-4" class="xs-btn xs-chip" type="button" aria-pressed="false" aria-label="Four times speed">4×</button>
     </div>
+    <button id="xs-btn-more" class="xs-btn xs-chip" type="button" aria-haspopup="true" aria-expanded="false" title="More"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="13" cy="8" r="1.500"/></svg><span class="xs-lbl">More</span></button>
     <button id="xs-btn-set" class="xs-btn xs-chip" type="button" aria-haspopup="dialog" title="Settings" aria-label="Settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.500h6M12 4.500h2M2 11.500h2M8 11.500h6"/><circle cx="10" cy="4.500" r="1.900"/><circle cx="6" cy="11.500" r="1.900"/></svg><span class="xs-lbl">Settings</span></button>
     <div class="xs-acts" style="position:relative">
       <button id="xs-btn-actions" class="xs-btn xs-chip" type="button" aria-expanded="false" aria-controls="xs-actions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg><span class="xs-lbl">Actions</span></button>
@@ -750,6 +889,8 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
   <aside id="xs-game" class="xs-cardbox" hidden aria-live="polite"></aside>
 
   <aside id="xs-menu" class="xs-cardbox" hidden></aside>
+
+  <aside id="xs-more" class="xs-cardbox" hidden></aside>
 
   <aside id="xs-quiz" class="xs-cardbox" hidden aria-live="polite"></aside>
 <aside id="xs-story" class="xs-cardbox" hidden aria-live="polite"></aside>
@@ -809,8 +950,10 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
     <div class="xs-set-r"><b>Sound</b><div class="xs-sw" role="group" data-set="snd"><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div></div>
     <div class="xs-set-r"><b>Colours of the pages</b><div class="xs-sw" role="group" data-set="night"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Day</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">Night</button></div><small>Night colours are dark and easy on the eyes. Automatic does what your phone does.</small></div>
     <div class="xs-set-r"><b>Battery saver</b><div class="xs-sw" role="group" data-set="saver"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">On</button><button class="xs-btn" type="button" data-v="0" aria-pressed="false">Off</button></div><small id="xs-set-bat">Calmer movement and a slightly softer picture. Automatic switches it on when the battery falls below a quarter.</small></div>
+    <div class="xs-set-r"><b>Picture quality</b><div class="xs-sw" role="group" data-set="quality"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Automatic</button><button class="xs-btn" type="button" data-v="high" aria-pressed="false">Sharpest</button><button class="xs-btn" type="button" data-v="light" aria-pressed="false">Light</button></div><small id="xs-set-fps">Automatic lowers the sharpness by itself when the pictures get slow. Light is best for older phones.</small></div>
     <div class="xs-set-r" id="xs-set-turn"><b>Screen</b><div class="xs-sw" role="group" data-set="side"><button class="xs-btn" type="button" data-v="auto" aria-pressed="false">Follows the phone</button><button class="xs-btn" type="button" data-v="1" aria-pressed="false">Sideways</button></div><small>Sideways works even when the rotation lock of your phone is on.</small></div>
     <div class="xs-set-r"><b>Automatic tour</b><div class="xs-sw" role="group" data-set="tour"><button class="xs-btn" type="button" data-v="one" aria-pressed="false">This picture</button><button class="xs-btn" type="button" data-v="all" aria-pressed="false">All pictures</button></div><small>Open a picture, press Tour and then Auto. With all pictures it shows one scene after the other, with a show in between: good for a television.</small></div>
+    <div class="xs-set-r"><b>Your progress</b><div class="xs-sw xs-bk"><button id="xs-bk-save" class="xs-btn" type="button">Save a copy</button><button id="xs-bk-code" class="xs-btn" type="button">Copy as text</button><button id="xs-bk-load" class="xs-btn" type="button">Bring it back</button></div><small id="xs-bk-msg" role="status">Stars, stickers, favourites and finished searches live only in this browser. Save a copy before you change phones.</small><div id="xs-bk-in" hidden><textarea id="xs-bk-t" rows="3" spellcheck="false" autocomplete="off" aria-label="Paste the text here"></textarea><div class="xs-sw"><button id="xs-bk-go" class="xs-btn" type="button">Use this text</button><button id="xs-bk-file" class="xs-btn" type="button">Choose a file</button></div><input id="xs-bk-f" type="file" accept=".json,.txt,application/json,text/plain" hidden></div></div>
     <div class="xs-set-r"><b><span>Version</span> <span id="xs-set-ver"></span></b><div class="xs-sw"><button id="xs-set-upd" class="xs-btn" type="button" hidden>Look for a new version</button></div><small id="xs-set-msg" role="status"></small><ul id="xs-set-new" class="xs-set-new"></ul></div>
   </div>
 </section>
@@ -831,10 +974,12 @@ html[data-night="1"] .xs-door img{filter:brightness(.82)}
 <script src="play/words.js"></script>
 <script src="play/scapes.js"></script>
 <script src="play/sound.js"></script>
+<script src="play/home.js"></script>
+<script src="play/more.js"></script>
 <script src="play/version.js"></script>
 <script src="play/comfort.js"></script>
 <script src="play/atlas.js"></script>
-<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.day.init(); XS.comfort.init();</script>
+<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.day.init(); XS.comfort.init(); XS.more.init(); XS.home.init();</script>
 <script src="app.js"></script>
 <script>/* the name of the place ends where the buttons begin, in every window and both languages */ (function () { var tl = document.querySelector('.xs-tl'), tr = document.querySelector('.xs-tr'); function fit() { if (!tl.offsetParent && !tl.getClientRects().length) return; tl.style.maxWidth = ''; var a = XS.box(tl), m = 1e9; Array.prototype.forEach.call(tr.children, function (e) { var r = XS.box(e); if (r.width && r.top < a.bottom && r.bottom > a.top && r.left > a.left) m = Math.min(m, r.left); }); if (m < 1e9 && a.right > m - 8) tl.style.maxWidth = Math.max(60, m - a.left - 8) + 'px'; } if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(tr); ro.observe(document.getElementById('xs-title')); Array.prototype.forEach.call(tr.children, function (e) { ro.observe(e); }); } window.addEventListener('resize', fit); })();</script>
 

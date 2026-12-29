@@ -47,6 +47,7 @@ var P = {
   gardens: [44.421, 32.5425, 'Asia/Baghdad', 'Babylon, Iraq', 'Babylon, Iraq', -569, -569, -569, 'Nobody has found the gardens. The pin stands in the ruins of Babylon.', 'Belum ada sesiapa menemui taman itu. Pin ini berdiri di runtuhan Babylon.'],
   klcc: [101.7116, 3.1579, 'Asia/Kuala_Lumpur', 'Kuala Lumpur, Malaysia', 'Kuala Lumpur, Malaysia', 1999.66, 1992, 1999]
 };
+A.places = P;
 var KL = P.klcc, pins = [];
 function load() { pins = (XS.manifest || []).filter(function (m) { return !m.hidden && P[m.id]; }).sort(function (a, b) { return a.rank - b.rank; }).map(function (m) { var p = P[m.id], im = new Image(), o = { id: m.id, m: m, d: p, X: p[0], Y: merc(p[1]), t: p[5], im: im, dx: null, dy: null, g: null, up: 0 }; im.onload = function () { o.ok = true; dirty = true; }; im.src = XS.base + 'thumbs/' + m.id + '.jpg'; return o; }); }
 function km(a, b) { var f = a[1] * RAD, g = b[1] * RAD, h = Math.pow(sin((g - f) / 2), 2) + cos(f) * cos(g) * Math.pow(sin((b[0] - a[0]) * RAD / 2), 2); return 12742 * Math.asin(Math.sqrt(h)); }

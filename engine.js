@@ -2378,9 +2378,60 @@ function figSig(st, co, hpx, f, prop, carry, how, base, upper, t) {
   A[20] = co.cape || co.garment === 'cloak' ? 0.03 * sin(t * 2 + st.seed) * q : 0; A[21] = st.moving ? 0.03 * sin(t * 8) * q : 0; /* a cloak sways; a pigtail swings while its owner walks */
   var shut = P.blink || XS.loop(t + st.seed * 1.37, 3.7) > 0.96, talk = (upper === 'talk' || base === 'talk') && sin(t * 9 + st.seed) > 0;
   var v = (P.kn > 0 ? 1 : 0) | (P.kf > 0 ? 2 : 0) | (P.en > 0 ? 4 : 0) | (P.ef > 0 ? 8 : 0) | (P.two ? 16 : 0) | (shut ? 32 : 0) | (talk ? 64 : 0) | (st.moving ? 128 : 0) | (f > 0 ? 256 : 0) | ((P.propHand | 0) << 9);
-  FSG[1] = (prop && timed(PROP, prop)) || (P.prop2 && timed(PROP, P.prop2)) || (carry && timed(ITEM, carry)) || co._timed ? t : 0; FSG[0] = v;
+  FSG[1] = (prop && timed(PROP, prop)) || (P.prop2 && timed(PROP, P.prop2)) || (carry && timed(ITEM, carry)) || co._timed || TW < 1 ? t : 0; FSG[0] = v;
   FKY[0] = st.costume || DEFAULT_COSTUME; FKY[1] = st.pose || 'stand'; FKY[2] = prop || null; FKY[3] = carry || null; FKY[4] = how; FKY[5] = st.propColor || null; FKY[6] = st.carryColor || null; FKY[7] = P.prop2 || null;
   FKY[8] = co.hat; FKY[9] = co.hatColor; FKY[10] = co.garment; FKY[11] = co.garmentColor; FKY[12] = co.top; FKY[13] = co.bottom; /* scenes change these on a live costume (a helmet at general quarters) */
+}
+/* v5: people that move like people.
+   st.own (people of a scene, not the figures drawn on the fly) carry a small memory st._b: the joints as they were drawn last. When the pose changes the
+   figure glides from there into the new pose (0.34 s) instead of jumping; when it turns round it is seen from the front for a moment, like a paper figure.
+   Keyed on the person's own clock st.t, so the same moment always gives the same picture; a jump of the clock (another time, a reset) snaps. */
+var GLIDE5 = 0.34, TURN5 = 0.3, JN = ['hx', 'hy', 'lean', 'head', 'fnx', 'fny', 'ffx', 'ffy', 'hnx', 'hny', 'hfx', 'hfy', 'rot', 'ox', 'oy', 'footA'], TW = 1;
+function smth5(k) { return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k); }
+function easeInto(st, P, t, pose) {
+  var b = st._b, i, k, n = JN.length, f = st.facing < 0 ? -1 : 1; TW = 1;
+  if (!b) { b = st._b = { p: pose, t: t, f: f, ft: -9, on: false, t0: 0, J: new Float32Array(n), F: new Float32Array(n), S: [1, 1, -1, -1] }; for (i = 0; i < n; i++) b.J[i] = P[JN[i]]; b.S[0] = P.kn; b.S[1] = P.kf; b.S[2] = P.en; b.S[3] = P.ef; return f; }
+  var dt = t - b.t;
+  if (dt < 0 || dt > 1.1) { b.on = false; b.p = pose; b.f = f; b.ft = -9; }
+  else {
+    if (pose !== b.p) { b.F.set(b.J); b.s0 = b.S.slice(); b.t0 = b.t; b.on = true; b.p = pose; }
+    if (f !== b.f) { b.f = f; b.ft = b.t; }
+  }
+  if (b.on) { k = (t - b.t0) / GLIDE5; if (k >= 1 || k < 0) b.on = false; else { k = smth5(k); var far = Math.abs(P.rot - b.F[12]) > 2.4;
+    if (!far) { for (i = 0; i < n; i++) P[JN[i]] = b.F[i] + (P[JN[i]] - b.F[i]) * k; if (k < 0.5) { P.kn = b.s0[0]; P.kf = b.s0[1]; P.en = b.s0[2]; P.ef = b.s0[3]; } } } }
+  b.t = t; for (i = 0; i < n; i++) b.J[i] = P[JN[i]]; b.S[0] = P.kn; b.S[1] = P.kf; b.S[2] = P.en; b.S[3] = P.ef;
+  k = (t - b.ft) / TURN5; if (k >= 0 && k < 1) { if (k < 0.5) f = -f; TW = Math.max(0.42, Math.abs(Math.cos(k * PI))); }
+  return f;
+}
+XS.gliding = function (st) { var b = st._b; return !!b && (b.on || st.t - b.ft < TURN5); };
+/* small natural moves of people who only stand or sit: looking round, a scratch, a yawn, a stretch, a tapping foot. liven() changes the joints after the pose */
+var IDLE5 = { stand: 1, listen: 1, lean: 1, sit: 2, sitGround: 2, talk: 3, attention: 4 }, NOHI5 = { sleep: 1, lie: 1, ladder: 1, hang: 1, swim: 1, fall: 1, crawl: 1, float: 4, dive: 1, ride: 1 };
+function handTo(P, near, x, y, e, side) { if (near) { P.hnx += (x - P.hnx) * e; P.hny += (y - P.hny) * e; if (e > 0.5 && side) P.en = side; } else { P.hfx += (x - P.hfx) * e; P.hfy += (y - P.hfy) * e; if (e > 0.5 && side) P.ef = side; } }
+function liven(P, st, t, base, free, child) {
+  var sx = P.hx + sin(P.lean) * TORSO, sy = P.hy + cos(P.lean) * TORSO, up = P.hy > 0.42 && !P.rot, k = IDLE5[base], e, w, L, n, v, a;
+  if (st._g) { /* somebody has tapped this person: a greeting of about two and a half seconds */
+    w = st._g.q; e = smth5(w / 0.28) * smth5((2.5 - w) / 0.4); v = st._g.k; if (!free && v !== 1 && v !== 5) v = 1; if (NOHI5[base] === 1) return;
+    if (v === 0) { handTo(P, 1, sx + 0.17 + 0.06 * sin(w * 10), sy + 0.185, e, -1); P.head += 0.05 * e; }                                                                    /* waves */
+    else if (v === 1) { P.head += e * 0.2 * Math.max(0, sin(w * 7.5)); P.lean += 0.03 * e; }                                                       /* nods */
+    else if (v === 2) { a = sin(w * 17); P.lean += e * (-0.05 + 0.02 * a); P.head -= e * (0.16 - 0.03 * a); handTo(P, 1, P.hx + 0.09, P.hy + 0.13 + 0.008 * a, e, -1); } /* laughs, hand on the belly */
+    else if (v === 3) { if (up && w < 0.6) P.oy += 0.1 * sin(Math.min(1, w / 0.42) * PI) * (w < 0.42 ? 1 : 0); handTo(P, 1, sx + 0.16, sy + 0.11, e, -1); handTo(P, 0, sx + 0.11, sy + 0.15, e, -1); P.head -= 0.1 * e; }  /* oh! */
+    else if (v === 4) handTo(P, 1, sx + 0.075, sy + 0.155, e, -1);                                                                                 /* salutes */
+    else { P.lean += 0.42 * e * smth5((1.9 - w) / 0.5); P.head += 0.16 * e; }                                                                     /* bows */
+    return;
+  }
+  if (!k) return; L = child ? 5.5 : 8 + (st.seed % 7); n = Math.floor(t / L + st.seed * 0.37); w = (t / L + st.seed * 0.37 - n) * L; if (w > 3.4) return;
+  e = smth5(w / 0.45) * smth5((3.4 - w) / 0.5); v = hash(st.seed | 0, (n % 997) * 7 + 1);
+  if (k === 4) { if (v < 0.2) P.head += 0.16 * e * sin(w * 1.85); return; }
+  if (k === 3) { if (v < 0.25) P.head -= 0.14 * e; return; }
+  if (v < 0.2) P.head += e * 0.24 * sin(w * 1.85);
+  else if (v < 0.32) { if (free) { a = 0.012 * sin(w * 20); handTo(P, 1, sx + 0.005 + a, sy + 0.215 + a, e, 1); P.head += 0.09 * e; } }
+  else if (v < 0.43) { if (free) { handTo(P, 1, sx + 0.085, sy + 0.1, e, -1); P.head -= 0.2 * e; if (e > 0.6) P.blink = 1; } }
+  else if (v < 0.54) { P.head -= 0.34 * e; P.lean -= 0.03 * e; }
+  else if (v < 0.66) { if (up) { P.hx += 0.03 * e * (n & 1 ? 1 : -1); P.fnx += 0.025 * e; P.hy -= 0.006 * e; } }
+  else if (v < 0.76) { if (up) P.fny += 0.022 * e * Math.abs(sin(w * 7)); }
+  else if (v < 0.83) { if (free) { handTo(P, 1, sx + 0.05, sy + 0.32, e, 1); handTo(P, 0, sx - 0.05, sy + 0.32, e, -1); P.lean -= 0.07 * e; P.head -= 0.12 * e; } }
+  else if (v < 0.9) P.head += 0.3 * e;
+  else if (child && up) P.oy += 0.06 * e * Math.abs(sin(w * 6));
 }
 function drawPerson(g, st) { var pen = g.ctx, m = pen.mode; if (m > 0 && pen.setMode) { var fl = pen.flat; pen.mode = 0; pen.fwd = true; pen.rec = false; pen.live = true; pen.n = 0; try { drawPerson0(g, st); } finally { pen.mode = m; pen.fwd = m < 2; pen.rec = true; pen.flat = fl; pen.n = 0; pen.na = 0; pen.live = m < 2; } } else drawPerson0(g, st); }
 function drawPerson0(g, st) {
@@ -2399,13 +2450,14 @@ function drawPerson0(g, st) {
   var carry = st.carry, how = null;
   if (carry) { how = st.carryHow || CARRY_HOW[carry] || 'hands'; applyCarry(P, how); }
   var prop = st.prop === undefined ? (P.prop || co.prop) : st.prop; if (carry && how !== 'hang' && !st.prop) prop = how === 'hang' ? prop : (P.two ? null : prop); if (carry) { if (how === 'hands' || how === 'back') prop = null; }
-  var f = st.facing < 0 ? -1 : 1, bulk = co.bulk, child = co.child;
+  var f = st.facing < 0 ? -1 : 1, bulk = co.bulk, child = co.child; TW = 1;
+  if (st.own) { liven(P, st, t, base, !prop && !carry && !P.two && !co.shield, child); if (hpx > 9) f = easeInto(st, P, t, pose); }
   if (XS._figWant) { figBox(st, co, Hm, f, prop, carry); figSig(st, co, hpx, f, prop, carry, how, base, upper, t); if (XS._figWant === 2) return; }
   /* no save/restore per figure (it dominated script cost): transforms are undone exactly in undoFig */
   var px0 = g.px, fl0 = g._flip, xf0 = g._xf, rt0 = !!(P.rot || P.oy || P.ox), ox0 = P.ox, oy0 = P.oy, ro0 = P.rot;
-  c.translate(st.x, st.y); c.scale(Hm * f, Hm); g.px = px0 * Hm; g._flip = fl0 * f; g._xf = xf0 + 1;
+  var turn5 = TW; c.translate(st.x, st.y); c.scale(Hm * f * turn5, Hm); g.px = px0 * Hm; g._flip = fl0 * f; g._xf = xf0 + 1;
   if (rt0) { c.translate(P.ox, 0.5 + P.oy); if (P.rot) c.rotate(P.rot); c.translate(0, -0.5); }
-  function undoFig() { if (rt0) { c.translate(0, 0.5); if (ro0) c.rotate(-ro0); c.translate(-ox0, -0.5 - oy0); } c.scale(1 / (Hm * f), 1 / Hm); c.translate(-st.x, -st.y); g.px = px0; g._flip = fl0; g._xf = xf0; c.lineCap = 'round'; c.lineJoin = 'round'; }
+  function undoFig() { if (rt0) { c.translate(0, 0.5); if (ro0) c.rotate(-ro0); c.translate(-ox0, -0.5 - oy0); } c.scale(1 / (Hm * f * turn5), 1 / Hm); c.translate(-st.x, -st.y); g.px = px0; g._flip = fl0; g._xf = xf0; c.lineCap = 'round'; c.lineJoin = 'round'; }
   /* light from the upper left of the sheet, in the figure's own (flipped, rotated) coordinates */
   LX = -0.7071 * f; LY = 0.7071; if (ro0) { var cr = cos(ro0), sr = sin(ro0), tlx = LX * cr + LY * sr; LY = -LX * sr + LY * cr; LX = tlx; }
   var hx = P.hx, hy = P.hy, ux = sin(P.lean), uy = cos(P.lean), sx = hx + ux * TORSO, sy = hy + uy * TORSO, nx = hx + ux * NECK, ny = hy + uy * NECK;
@@ -2536,7 +2588,7 @@ function drawPerson0(g, st) {
   // head: drawn in units of the head radius, facing +x
   var hrot = -ha * 0.6 - P.head * 0.4, lxs = LX, lys = LY, chh = cos(hrot), shh = sin(hrot), pxh = g.px, hp = hr * pxh, jas = JA;
   c.translate(hcx, hcy); c.rotate(hrot); c.scale(hr, hr); g.px = hp; LX = lxs * chh + lys * shh; LY = -lxs * shh + lys * chh; OL = ol / hr; JA = jas / hr * 0.7;
-  var oh = OL, expr = EFFORT[upper] || 0; if (carry && HEAVY[carry] && !expr) expr = 1;
+  var oh = OL, expr = st._g ? [2, 0, 2, 3, 0, 0][st._g.k] || EFFORT[upper] || 0 : EFFORT[upper] || 0; if (carry && HEAVY[carry] && !expr) expr = 1;
   if (!covers) {
     var nz = child ? 0.06 : 0.1 + 0.24 * co._nose, hv = co._hv, tail = hs === 'ponytail' || hs === 'queue', backh = hs === 'long' || hs === 'bun' || tail;
     if (hs === 'long') { b0(jb + 151); bq(-0.2, 0.95); bq(-1.2, 0.6); bq(-1.42, -0.6); bq(-1.3 - 0.1 * hv, -1.75); bq(-0.7, -1.8); bq(-0.3, -0.9); shape(c, hc, big ? co._hairS : null, 0.3); }
@@ -2827,6 +2879,10 @@ tp.eval = function (t, st) {
   var segs = this.segs, n = segs.length; if (!n) { st.x = this.x; st.y = this.y; st.pose = 'stand'; st.facing = this.facing; st.moving = false; st.hidden = false; st.frame = this.mod.frame; return st; }
   if (t < 0) t = 0; var lo = 0, hi = n - 1; if (t >= this.T) lo = n - 1; else while (lo < hi) { var mid = (lo + hi) >> 1; if (segs[mid].t1 <= t) lo = mid + 1; else hi = mid; }
   var s = segs[lo], f = s.t1 > s.t0 ? clamp((t - s.t0) / (s.t1 - s.t0), 0, 1) : 1;
+  if (s.k === 0 && f > 0 && f < 1) { /* v5: a leg that begins or ends at rest (a stop, a turn) gathers speed and slows down; the steps follow the distance, so the feet stay put */
+    if (s.a0 === undefined) { var sp0 = segs[(lo + n - 1) % n], sp1 = segs[(lo + 1) % n], sT = s.t1 - s.t0; s.a0 = sp0 !== s && (sp0.k === 1 || sp0.facing !== s.facing) ? Math.min(0.5, sT * 0.3) : 0; s.a1 = sp1 !== s && (sp1.k === 1 || sp1.facing !== s.facing) ? Math.min(0.5, sT * 0.3) : 0; }
+    if (s.a0 || s.a1) { var sq = s.t1 - s.t0, sv = 1 / (sq - s.a0 / 2 - s.a1 / 2), sw = t - s.t0; f = sw < s.a0 ? sv * sw * sw / (2 * s.a0) : sw > sq - s.a1 ? 1 - sv * (sq - sw) * (sq - sw) / (2 * s.a1) : sv * (sw - s.a0 / 2); }
+  }
   st.x = s.x0 + (s.x1 - s.x0) * f; st.y = s.y0 + (s.y1 - s.y0) * f; st.pose = s.pose; st.facing = s.facing; st.slope = s.slope; st.u = s.u0 + s.du * f; st.moving = s.k === 0 && t < this.T; if (s.k === 0 && t >= this.T) st.pose = (s.pose === 'float' || s.pose === 'swim') ? s.pose : 'stand';
   st.hidden = !!s.hidden; st.carry = s.carry; st.carryHow = s.carryHow; st.carryColor = s.carryColor; st.prop = s.prop; st.note = s.note; st.frame = s.frame; st.rot = s.rot || 0; return st;
 };
@@ -2898,7 +2954,7 @@ function resolveCostume(c, i, r) {
 sp._person = function (o, ctrl) {
   var id = this._pid++, seed = o.seed != null ? o.seed : XS.strHash(this.id) % 9973 + id * 37, costume = resolveCostume(o.costume, id, null);
   var p = { kind: 'person', id: id, name: o.name || XS.name(o.nameSet || this.nameSet, seed + this._nameSeed, XS.sexOf(o, costume)), role: o.role || '', note: o.note || '', noteFn: typeof o.note === 'function' ? o.note : null, costume: costume, ctrl: ctrl, seed: seed, phase: o.phase != null ? o.phase : hash(seed, 3) * 20,
-    st: { x: 0, y: 0, facing: o.facing || 1, pose: 'stand', t: 0, u: 0, costume: costume, carry: o.carry || null, carryHow: o.carryHow || null, carryColor: o.carryColor || null, prop: o.prop, propColor: o.propColor, slope: 0, moving: false, seed: seed % 1000, rot: 0, scale: o.scale || 1, hidden: false, note: null, frame: null, phase0: o.phase || 0 },
+    st: { x: 0, y: 0, facing: o.facing || 1, pose: 'stand', t: 0, u: 0, costume: costume, carry: o.carry || null, carryHow: o.carryHow || null, carryColor: o.carryColor || null, prop: o.prop, propColor: o.propColor, slope: 0, moving: false, own: true, _b: null, _g: null, seed: seed % 1000, rot: 0, scale: o.scale || 1, hidden: false, note: null, frame: null, phase0: o.phase || 0 },
     wx: 0, wy: 0, scale0: o.scale || 1, frame: o.frame || null, hiddenFn: o.hidden || null, o: o, Hm: XS.personHeight(costume) * (o.scale || 1), story: null, critter: o.critter || null, critterOpts: o.critterOpts || null, _w: [0, 0], opts: o };
   this.people.push(p);
   var S = this, it = { band: o.band || 'mid', z: o.z == null ? 50 : o.z, seq: this._seq++, name: 'person:' + p.name, fn: null, minPx: o.minPx || 0, maxPx: o.maxPx || Infinity, frame: null, x0: 0, y0: 0, x1: 0, y1: 0, kind: 1, ref: p, cull: true };
@@ -2923,6 +2979,7 @@ sp._evalPerson = function (p) {
     var a = c.agent; st.x = a.x; st.y = a.y; st.pose = a.pose; st.facing = a.facing; st.u = a.u; st.slope = a.slope; st.moving = a.moving; st.hidden = a.hidden; st.note = a.note; st.frame = null; st.prop = a.prop; st.carry = a.carry;
   }
   if (p.hiddenFn) st.hidden = !!p.hiddenFn(t, this);
+  if (p._hi != null) { var hq = t - p._hi; if (hq >= 0 && hq < 2.5) { st._g = p._hg || (p._hg = { k: 0, q: 0 }); st._g.k = p._hk; st._g.q = hq; } else { p._hi = null; st._g = null; } }
   /* world position is kept up to date even while hidden (follow camera tracks a hidden person) */
   if (st.frame) { st.frame.toWorld(st.x, st.y, p._w); p.wx = p._w[0]; p.wy = p._w[1]; } else { p.wx = st.x; p.wy = st.y; }
   return !st.hidden;
@@ -3952,8 +4009,11 @@ function autoHomeBox(S) {
 /* m9: upright screens (phones held upright). A wide subject fitted to the width is a thin strip in a tall, empty page, so the opening view
    is a taller crop: zoomed in until the sheet fills the height, at most 3x the fitted zoom, centred on the home point. Fit (pressed twice) shows it all. */
 function tallPx(px, b) { if (!(rt.H > rt.W * 1.15)) return px; return clamp(rt.H / (b.y1 - b.y0), px, Math.min(rt.maxPx, px * 3)); }
+/* v5: on an upright phone every picture opens on its best part. [x, y, metres across] */
+var TALL = { baths: [79, 4, 21], colosseum: [52, 27, 56], tower: [117, 14, 52], victory: [30, 21, 62], whitehouse: [0, -16, 58], parliament: [116, 44, 62], towerbridge: [38, 27, 66], cathedral: [78, 19, 58], globe: [-2, 4, 28], underground: [45, -10, 44], brooklyn: [0, 20, 62], rocket: [2.4, 1, 6.6], greatbritain: [51, 3, 44], printhouse: [18, 12, 28], castle: [18, 34, 46], melaka: [-57, 4, 50], kaifeng: [0, 4.6, 15], ranikivav: [20, -14, 36], eiffel: [0, 128, 172], gardens: [92, 17, 64], klcc: [0, 196, 228], ledang: [27, 38, 80], greatwall: [146, 60, 122], olympus: [-28, 32, 150], pyramid: [8, 40, 172], himeji: [1, 34, 74], smart: [0, 0, 42], machu: [48, 6, 68], pisa: [8, 14, 64], iss: [0, -8, 88] };
 rt.homeView = function () {
-  var S = rt.S; if (!S) return null; limits(); var d = S.def, h = d.home || d.homeBounds, b = S.bounds, box;
+  var S = rt.S; if (!S) return null; limits(); var tv = TALL[S.id] || S.def.tall; if (tv && rt.H > rt.W * 1.15) { var tp = clamp(Math.min(rt.W / tv[2], rt.H / (1.7 * tv[2])), rt.minPx, rt.maxPx), to = { x: tv[0], y: tv[1], px: tp }; return { x: to.x, y: to.y, px: to.px, box: { x0: tv[0] - tv[2] / 2, x1: tv[0] + tv[2] / 2, y0: tv[1] - tv[2], y1: tv[1] + tv[2] } }; }
+  var d = S.def, h = d.home || d.homeBounds, b = S.bounds, box;
   if (h && h.w) { /* explicit {x,y,w[,h]} (r3): exactly w across (or fit w x h), centred on (x, y); no x4 zoom cap, no trim; y is only clamped so the bounds stay covered */
     var hh = h.h || h.w * rt.H / rt.W, ep = tallPx(clamp(Math.min(rt.W / h.w, rt.H / hh), rt.minPx, rt.maxPx), b), eo = { x: h.x, y: h.y, px: ep }; clampCam(eo, 'x', 'y', 'px');
     return { x: eo.x, y: eo.y, px: eo.px, box: { x0: h.x - h.w / 2, x1: h.x + h.w / 2, y0: h.y - hh / 2, y1: h.y + hh / 2 } }; }
@@ -3996,7 +4056,12 @@ function updateCam(dt) {
   var px0 = cam.px, x0 = cam.x, y0 = cam.y;
   if (cam.fly) { var f = cam.fly; f.u = Math.min(1, f.u + dt / f.dur); var e = XS.ease(f.u, 'cubic'), lp; if (f.pm < Math.min(f.p0, f.p1) * 0.98) { lp = f.u < 0.5 ? XS.lerp(Math.log(f.p0), Math.log(f.pm), XS.ease(f.u * 2, 'out')) : XS.lerp(Math.log(f.pm), Math.log(f.p1), XS.ease(f.u * 2 - 1, 'in')); } else lp = XS.lerp(Math.log(f.p0), Math.log(f.p1), e); cam.px = Math.exp(lp); cam.x = XS.lerp(f.x0, f.x1, e); cam.y = XS.lerp(f.y0, f.y1, e); if (f.u >= 1) cam.fly = null; }
   else {
-    var S0 = rt.S, drove = false; if (S0 && !rt.follow && !rt.dragging) { var pick = pickActionCam(S0, rt._actCamOff); if (pick) { drove = true; actionCam(cam, pick.cv, 'tx', 'ty', 'tpx'); } }
+    var S0 = rt.S, drove = false; if (S0 && !rt.follow && !rt.dragging) { var pick = pickActionCam(S0, rt._actCamOff); if (pick) { drove = true; if (!rt._actCam && !pick.a.toggle) rt._before = { x: cam.x, y: cam.y, px: cam.px, id: pick.a.id }; var otx = cam.tx, oty = cam.ty, otp = cam.tpx; actionCam(cam, pick.cv, 'tx', 'ty', 'tpx');
+      /* v5: a cut, or the first picture of a show, becomes a move: from where the camera is into the (moving) picture */
+      if (!rt._actCam || Math.hypot(cam.tx - otx, cam.ty - oty) * cam.tpx > rt.W * 0.22 || Math.abs(Math.log(cam.tpx / otp)) > 0.22) { var sd = Math.hypot(cam.tx - cam.x, cam.ty - cam.y) * Math.min(cam.px, cam.tpx) / rt.W; cam.soft = { x: cam.x, y: cam.y, p: cam.px, u: 0, dur: clamp(0.7 + sd * 0.35 + Math.abs(Math.log(cam.tpx / cam.px)) * 0.4, 0.7, 1.7) }; } } }
+    if (cam.soft && drove) { var so = cam.soft; so.u = Math.min(1, so.u + dt / so.dur); var se = XS.ease(so.u, 'inOut'), sp3 = Math.exp(XS.lerp(Math.log(so.p), Math.log(cam.tpx), se)); /* the point between the two views moves with the zoom, so nothing swings */
+      var sk2 = Math.abs(so.p - cam.tpx) > so.p * 0.02 ? clamp((1 / so.p - 1 / sp3) / (1 / so.p - 1 / cam.tpx), 0, 1) : se; cam.x = XS.lerp(so.x, cam.tx, sk2); cam.y = XS.lerp(so.y, cam.ty, sk2); cam.px = sp3; cam.anchor = null; if (so.u >= 1) cam.soft = null; rt._actCam = true; cam.moving = true; notifyCam(); return; }
+    if (!drove) cam.soft = null;
     if (rt._actCam && !drove) { clampCam(cam, 'tx', 'ty', 'tpx'); cam.anchor = null; } rt._actCam = drove; /* back inside the bounds when the action stops driving */
     if (rt.follow) { var p = rt.follow; if (S0) S0._evalPerson(p); /* r3: tracks st.x/y while hidden too */ cam.tx = p.wx; cam.ty = p.wy + p.Hm * 0.55; clampCam(cam, 'tx', 'ty', 'tpx'); }
     if (!rt.dragging && (Math.abs(cam.vx) > 0.5 || Math.abs(cam.vy) > 0.5)) { cam.tx -= cam.vx * dt / cam.px; cam.ty += cam.vy * dt / cam.px; var dec = Math.exp(-dt * 4.5); cam.vx *= dec; cam.vy *= dec; clampCam(cam, 'tx', 'ty', 'tpx'); }
@@ -4054,7 +4119,7 @@ function autoQuality(dt) {
 rt.start = function () { if (rt.running) return; rt.running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
 rt.stop = function () { rt.running = false; cancelAnimationFrame(raf); };
 rt.resize = function () {
-  var cv = rt.canvas; if (!cv) return; var r = XS.box(cv), dpr = Math.min(window.devicePixelRatio || 1, rt.dprCap || 2, rt.saver ? 1.25 : 9), W = Math.max(50, Math.round(r.width)), H = Math.max(50, Math.round(r.height));
+  var cv = rt.canvas; if (!cv) return; var r = XS.box(cv), dpr = Math.min(window.devicePixelRatio || 1, rt.dprFix || rt.dprCap || 2, rt.saver ? 1.25 : 9), W = Math.max(50, Math.round(r.width)), H = Math.max(50, Math.round(r.height));
   if (rt.maxCanvasPx && W * H * dpr * dpr > rt.maxCanvasPx) dpr = Math.max(1, Math.floor(Math.sqrt(rt.maxCanvasPx / (W * H)) * 4) / 4); /* m9: pixel budget for the canvas on phones and tablets (set by the app shell) */
   if (W === rt.W && H === rt.H && dpr === rt.dpr) return; var sized = W !== rt.W || H !== rt.H; rt.W = W; rt.H = H; rt.dpr = dpr; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   if (rt.S) { var atMin = cam.tpx <= rt.minPx * 1.02; limits(); /* m9: a change of resolution alone never moves the camera; a new size re-frames the opening view only if the camera still sits on it */
@@ -4151,10 +4216,12 @@ function clickAt(x, y, touch) {
   var tt = pickTouch(x, y, touch, false); if (h && tt) { if (tt.box) tt = null; else { var tq = touchXY(tt, rt.S); if (Math.hypot((tq[0] - cam.x) * cam.px + rt.W / 2 - x, rt.H / 2 - (tq[1] - cam.y) * cam.px - y) > Math.hypot(h.sx - x, h.sy - y)) tt = null; else h = null; } } /* a pin and a hand side by side: the nearer one */
   if (tt) { tt.used++; try { tt.tap(rt.S, cam.x + (x - rt.W / 2) / cam.px, cam.y - (y - rt.H / 2) / cam.px); } catch (e) { rt.S._err({ name: 'touch:' + tt.id, band: 'touch' }, e); } return true; }
   if (h) { rt.openSpot(h === rt.openHotspot ? null : h); return true; }
-  p = p || pickPerson(x, y, touch ? 12 : 0); if (p) { rt.setFollow(p === rt.follow ? null : p); return true; }
+  p = p || pickPerson(x, y, touch ? 12 : 0); if (p) { rt.greet(p); rt.setFollow(p === rt.follow ? null : p); return true; }
   if (rt.openHotspot) rt.openSpot(null); return false;
 }
 rt.pickPerson = pickPerson;
+/* v5: whoever is tapped answers: a wave, a nod, a laugh, a start, a salute (soldiers), a bow */
+rt.greet = function (p) { if (!p || !rt.S) return; var n = p._hn = (p._hn || 0) + 1, o = p.o || {}, b = String(p.st.pose || ''), ho = /Himeji|himeji|kaifeng|su_|jp_|cn_/.test(rt.S.id + ' ' + (typeof o.costume === 'string' ? o.costume : '')); p._hk = /^(guard|attention|march)/.test(b) ? 4 : ho && n % 2 ? 5 : [0, 2, 1, 3][(XS.strHash(p.name || '') + n) % 4]; p._hi = rt.S.t; if (rt.ui.onGreet) rt.ui.onGreet(p, p._hk); };
 
 /* ---------- dev API ---------- */
 /* person lookup for --follow (r3): exact name, then 'story:actorKey' / story actor names, then name substring (story actors first), then role substring */
@@ -4259,7 +4326,7 @@ ui.init = function () {
   man = man.map(function (x) { return x.m; });
   function yearText(m) { return T(m.made) || (m.year == null ? '' : m.year < 0 ? (-m.year) + T(' BC') : m.year < 1000 ? T('AD ') + m.year : String(m.year)); }
   XS.applyStatic();
-  function buildGallery() { grid.textContent = '';
+  function buildGallery() { grid.textContent = ''; if (XS.home) { XS.home.build(grid, man); return; }
   var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'];
   var cw = $('xs-count-word'), cn = $('xs-count'); if (cw) cw.textContent = T(WORDS[man.length] || String(man.length)); if (cn) cn.textContent = man.length;
   (function () {

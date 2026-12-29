@@ -3,7 +3,7 @@
    night auto|1|0, saver auto|1|0, side auto|1, tour one|all. A change is announced with XS.comfort.on(function (key) {...}). */
 (function () {
 'use strict';
-var XS = window.XS, rt = XS.rt, T = XS.tr, C = XS.comfort = {}, root = document.documentElement, V = { night: 'auto', saver: 'auto', side: 'auto', tour: 'one' }, subs = [], battery = null, coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+var XS = window.XS, rt = XS.rt, T = XS.tr, C = XS.comfort = {}, root = document.documentElement, V = { night: 'auto', saver: 'auto', side: 'auto', tour: 'one', quality: 'auto' }, subs = [], battery = null, coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 function $(id) { return document.getElementById(id); }
 try { Object.keys(V).forEach(function (k) { var v = localStorage.getItem('lc-set-' + k); if (v) V[k] = v; }); } catch (e) {}
 C.get = function (k) { return V[k]; };
@@ -57,7 +57,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 function auto(on) { A.on = on; A.t = 0; A.i = -1; A.step = on ? 'tour' : ''; var b = $('xs-tour-auto'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.firstChild.textContent = on ? '❚❚ Auto' : '▶ Auto'; bar(0); awake(on); }
 C.auto = auto; C.autoState = A;
 function bar(u) { $('xs-tour-auto').lastChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, u)).toFixed(3) + ')'; }
-function order() { return Array.prototype.map.call(document.querySelectorAll('#xs-grid .xs-card'), function (a) { return a.getAttribute('href').slice(1); }); }
+function order() { return (XS.manifest || []).filter(function (m) { return !m.hidden; }).slice().sort(function (a, b) { return (a.rank == null ? 1e9 : a.rank) - (b.rank == null ? 1e9 : b.rank); }).map(function (m) { return m.id; }); }
 var REST = 0.25;
 function tick() { idleTick(); if (!A.on) return; if (document.hidden) return; var S = rt.S;
   if (A.step === 'open') { if (S && S.id === A.want && !rt.loading) { A.t += REST; if (A.t > 2.5) { A.step = 'tour'; A.t = 0; A.i = -1; rt.tourGo(0); } } return; }

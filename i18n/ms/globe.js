@@ -1,6 +1,6 @@
 /* Bahasa Melayu for the scene 'globe': English text -> Malay text */
 XS.addDict('globe', {
-  "The Globe": "The Globe",
+  "The Globe": "Teater Globe",
   "Bankside, 21 September 1599: \"Julius Caesar\", about four in the afternoon": "Bankside, 21 September 1599: \"Julius Caesar\", kira-kira pukul empat petang",
   "The Globe, 21 September 1599": "The Globe, 21 September 1599",
   "A new playhouse on the marshy south bank of the Thames, cut open along its axis during the earliest performance there that an eyewitness described. The small view at the top right shows the cut: a ring of twenty sides with its near half taken away. To the right: Bankside and the river. Below: the same house from the yard and from the lane, and how it was made.": "Panggung baharu di tebing selatan Thames yang berpaya, dibelah sepanjang paksinya ketika pementasan terawal di situ yang diceritakan oleh saksi mata. Gambar kecil di atas kanan menunjukkan potongannya: gelang dua puluh sisi dengan separuh yang dekat dibuang. Di kanan: Bankside dan sungai. Di bawah: rumah yang sama dari halaman dan dari lorong, serta cara ia dibina.",
