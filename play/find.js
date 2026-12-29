@@ -1,6 +1,9 @@
 /* The search game: whom to find in every scene.
    p: [number of the person in the scene, name]; k: the places where Sang Kancil may hide [x, y, looks right 1 or left -1]; s: what he says when he is found. */
 window.XS.FIND = {
+  machu: { p: [[5, "Urqu"], [9, "Kantuta"], [12, "Mayta"], [22, "Illari"], [33, "Qispe"], [45, "Asháni"], [54, "Sunqu"], [64, "Chuqi"]],
+    k: [[-50.7, 15.6, 1], [32.4, 5.6, 1], [80.9, -30.2, -1], [-1.0, 1.0, 1], [30.4, 59.9, 1]],
+    s: "They carried the whole mountain up the mountain, basket after basket, and then they put grass on top so that nobody would notice. I noticed. I have put my ear to the ground. It says thank you, every time it rains." },
   pisa: { p: [[12, "Nicola"], [9, "Lorenzo"], [23, "Puteri"], [33, "Renzo"], [38, "Tommaso"], [40, "Paola"], [46, "Pietro"], [51, "Matteo"]],
     k: [[-63.9, 12.4, 1], [19.7, 11.0, 1], [86.4, 0.2, -1], [-30.4, -8.3, 1], [-44, 9.6, 1]],
     s: "Everybody was holding up the tower, so I looked at it from the other side. From there, it holds up the people. For eight hundred years somebody has come every day just to see if it is still standing. I should like to be such a mistake." },
