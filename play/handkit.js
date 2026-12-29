@@ -23,6 +23,8 @@ XS.hk = function (S) {
     if (o.tap) T.tap = function (S2, x, y) { o.tap((x - o.x) / u, (y - o.y) / u, B.q(), B); }; if (o.drag) T.drag = function (S2, x, y, ph) { o.drag((x - o.x) / u, (y - o.y) / u, ph, B.q(), B); }; h.touch(T);
     if (o.update) S.onUpdate(function (t, dt) { if (dt > 0 && K.card === o.id && K.yr == null && K[key]) o.update(S.t, dt, B.q(), B); });
     h.page(o.id, X(-o.w / 2), Y(-o.h / 2), X(o.w / 2), Y(o.h / 2), (o.minPx || 10) * .75, function (g, t) { g.push().translate(o.x, o.y).scale(u, u); o.draw(g, t, B.q()); g.pop(); }, o.bg); return B; };
+  h.text = function (g, s, x, y, size, fill, o) { g.text(s, x, y, Object.assign({ size: size, fill: fill, baseline: 'alphabetic' }, o || {})); };
+  h.bar = function (g, x, y, w, hh, v, c) { g.rrect(x, y, w, hh, hh * .4, F('#efe6cc', 'fine')); g.rect(x, y, w * clamp(v, 0, 1), hh, { fill: c || '#6f9a5a' }); };
   h.dots = function (g, x, y, n, N, d) { for (var i = 0; i < N; i++) g.circle(x + i * (d || .5), y, (d || .5) * .34, F(i < n ? C.brass : '#e6dcc4', 'hair')); };
   /* people for the hands-on pictures */
   var BC = {}; h.who = function (g, n, s, x, y, pose, f, t, o) { var k = n + s, m = pose === 'walk' || pose === 'run' || pose === 'march'; XS.kit.person(g, x, y, Object.assign({ costume: BC[k] || (BC[k] = XS.costume[n](s)), pose: pose, facing: f, t: t, seed: s, moving: m, u: m ? t * 1.4 + s : 0 }, o || {})); };
