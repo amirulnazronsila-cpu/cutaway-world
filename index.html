@@ -997,6 +997,16 @@ html[data-night="1"] .my-a svg{background:#d9ccb0;border-radius:8px}
 .gy{grid-template-columns:1fr;gap:10px}.gy-t{gap:5px;flex-wrap:nowrap}.gy-t .xs-btn{flex:1 1 auto;padding:0 5px;font-size:16.500px;white-space:nowrap}.gy-l{top:52px;z-index:2;display:grid;grid-template-columns:124px 1fr;gap:12px;align-items:center;background:var(--paper);padding:6px 0 8px}.gy-bar{align-content:center}.gy-g{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-tr{width:88px}.hm-mb{padding-right:10px;gap:9px;font-size:18px}}
 @media (max-height:500px) and (min-width:641px){.gy{grid-template-columns:210px 1fr}.gy-l{top:46px}}
 
+
+.xs-mix{padding:2px 0 12px}
+.xs-mix-h{display:block;font-family:var(--f-display);font-weight:400;font-size:18px;color:var(--ink2);margin:0 0 4px}
+.xs-mix-r{display:grid;grid-template-columns:minmax(116px,34%) 1fr 34px;gap:10px;align-items:center;min-height:34px;font-family:var(--f-text);font-size:16.5px;line-height:1.1;color:var(--ink)}
+.xs-mix-r input{width:100%;height:30px;margin:0;accent-color:#8a3a2a;cursor:pointer}.xs-mix-r output{text-align:right;color:var(--ink2)}
+.xs-tunes{margin:8px 0 4px;border:1px solid var(--line2);border-radius:4px}.xs-tunes summary{padding:9px 12px;cursor:pointer;font-family:var(--f-display);font-size:18px;color:var(--ink)}
+.xs-tune{display:flex;gap:10px;width:100%;text-align:left;align-items:flex-start;padding:8px 12px;border:0;border-top:1px dashed var(--line2);background:none;color:var(--ink);cursor:pointer}.xs-tune[aria-pressed="true"]{background:rgba(226,181,58,.22)}
+.xs-tune i{flex:0 0 24px;font-style:normal;font-size:14px;line-height:22px;color:#a4322a}.xs-tune span{flex:1}.xs-tune b{font-family:var(--f-display);font-weight:400;font-size:18px;margin-right:8px}.xs-tune em{font-family:var(--f-text);font-size:15px;color:var(--ink2)}.xs-tune small{display:block;font-family:var(--f-text);font-size:15.5px;line-height:1.22;color:var(--ink2)}
+.xs-mix-n{display:block;font-family:var(--f-text);font-size:15px;color:var(--ink2)}
+
 </style>
 
 <main id="xs-gallery">
@@ -1203,13 +1213,15 @@ html[data-night="1"] .my-a svg{background:#d9ccb0;border-radius:8px}
 <script src="play/prizes.js"></script>
 <script src="play/words.js"></script>
 <script src="play/scapes.js"></script>
+<script src="play/ground.js"></script>
 <script src="play/sound.js"></script>
+<script src="play/music.js"></script>
 <script src="play/home.js"></script>
 <script src="play/more.js"></script>
 <script src="play/version.js"></script>
 <script src="play/comfort.js"></script>
 <script src="play/atlas.js"></script>
-<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.day.init(); XS.weather.init(); XS.pen.init(); XS.play.init(); XS.mission.init(); XS.hunt.init(); XS.build.init(); XS.comfort.init(); XS.more.init(); XS.home.init(); XS.me.init(); XS.card.init(); XS.cloud.init();</script>
+<script>XS.comfort.early(); XS.atlas.init(); XS.ui.init(); XS.game.init(); XS.quiz.init(); XS.story.init(); XS.colour.init(); XS.prize.init(); XS.words.init(); XS.snd.init(); XS.music.init(); XS.day.init(); XS.weather.init(); XS.pen.init(); XS.play.init(); XS.mission.init(); XS.hunt.init(); XS.build.init(); XS.comfort.init(); XS.more.init(); XS.home.init(); XS.me.init(); XS.card.init(); XS.cloud.init();</script>
 <script src="app.js"></script>
 <script>/* the name of the place ends where the buttons begin, in every window and both languages */ (function () { var tl = document.querySelector('.xs-tl'), tr = document.querySelector('.xs-tr'); function fit() { if (!tl.offsetParent && !tl.getClientRects().length) return; tl.style.maxWidth = ''; var a = XS.box(tl), m = 1e9; Array.prototype.forEach.call(tr.children, function (e) { var r = XS.box(e); if (r.width && r.top < a.bottom && r.bottom > a.top && r.left > a.left) m = Math.min(m, r.left); }); if (m < 1e9 && a.right > m - 8) tl.style.maxWidth = Math.max(60, m - a.left - 8) + 'px'; } if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(tr); ro.observe(document.getElementById('xs-title')); Array.prototype.forEach.call(tr.children, function (e) { ro.observe(e); }); } window.addEventListener('resize', fit); })();</script>
 
